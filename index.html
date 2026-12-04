@@ -6502,14 +6502,30 @@ window.bzPublishMedia=async function(){
     btn.textContent='Ruxsat olinmoqda…';
     window.bzSetUploadProgress(0,'ImageKit bilan ulanish…');
 
-    const authResponse=await fetch('https://bruzb.quchqarovotabek692.workers.dev/imagekit-auth',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({})
-    });
-    const authData=await authResponse.json().catch(()=>({}));
-    if(!authResponse.ok||!authData.token||!authData.signature||!authData.publicKey){
-      throw new Error(authData.error||'ImageKit autentifikatsiyasi bajarilmadi (HTTP '+authResponse.status+')');
+    const authController=new AbortController();
+    const authTimer=setTimeout(()=>authController.abort(),20000);
+    let authResponse,authText='',authData={};
+    try{
+      authResponse=await fetch('https://bruzb.quchqarovotabek692.workers.dev/imagekit-auth',{
+        method:'POST',
+        mode:'cors',
+        cache:'no-store',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({}),
+        signal:authController.signal
+      });
+      authText=await authResponse.text();
+      try{authData=JSON.parse(authText||'{}')}catch(_){authData={error:authText.slice(0,160)}}
+    }catch(authError){
+      if(authError?.name==='AbortError')throw new Error('ImageKit ruxsat serveri 20 soniyada javob bermadi. Cloudflare Worker holatini tekshiring.');
+      throw new Error('ImageKit ruxsat serveriga ulanib bo‘lmadi. Internet yoki Cloudflare Worker manzilini tekshiring.');
+    }finally{clearTimeout(authTimer)}
+    const authExpire=Number(authData.expire);
+    if(!authResponse?.ok){
+      throw new Error(authData.error||authData.message||'ImageKit ruxsat serveri xato qaytardi (HTTP '+(authResponse?.status||0)+').');
+    }
+    if(!authData.token||!authData.signature||!authData.publicKey||!Number.isFinite(authExpire)||authExpire<=Math.floor(Date.now()/1000)){
+      throw new Error('Cloudflare Worker javobi to‘liq emas: token, signature, publicKey yoki amal qilish muddati noto‘g‘ri. Worker sozlamalarini tekshiring.');
     }
 
     btn.textContent='Yuklanmoqda…';
@@ -6518,7 +6534,7 @@ window.bzPublishMedia=async function(){
     form.append('fileName',safeName);
     form.append('publicKey',authData.publicKey);
     form.append('token',authData.token);
-    form.append('expire',String(authData.expire));
+    form.append('expire',String(authExpire));
     form.append('signature',authData.signature);
     form.append('useUniqueFileName','true');
     form.append('folder',`/social/${user}/${type}`);
@@ -6535,11 +6551,17 @@ window.bzPublishMedia=async function(){
       };
       xhr.onload=()=>{
         let result={};
-        try{result=JSON.parse(xhr.responseText||'{}')}catch(e){}
+        try{result=JSON.parse(xhr.responseText||'{}')}catch(e){result={message:(xhr.responseText||'').slice(0,180)}}
         if(xhr.status>=200&&xhr.status<300&&result.url)resolve(result);
-        else reject(new Error(result.message||result.help||'ImageKit yuklash xatosi (HTTP '+xhr.status+')'));
+        else{
+          const requestId=xhr.getResponseHeader('x-ik-requestId');
+          const detail=result.message||result.help||result.error||'ImageKit yuklash xatosi';
+          reject(new Error(detail+' (HTTP '+xhr.status+')'+(requestId?' · ID: '+requestId:'')));
+        }
       };
-      xhr.onerror=()=>reject(new Error('ImageKit serveriga ulanib bo‘lmadi.'));
+      xhr.timeout=300000;
+      xhr.onerror=()=>reject(new Error('ImageKit yuklash so‘rovi tarmoq yoki brauzer ruxsati sabab to‘xtadi. Internetni tekshiring va ImageKit CORS sozlamasida https://uxbla.github.io manziliga ruxsat bering.'));
+      xhr.ontimeout=()=>reject(new Error('ImageKit yuklashi 5 daqiqada tugamadi. Internetni tekshirib, kichikroq fayl bilan qayta urinib ko‘ring.'));
       xhr.onabort=()=>reject(new Error('storage/canceled'));
       xhr.send(form);
     });
