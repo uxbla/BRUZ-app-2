@@ -6546,7 +6546,7 @@ window.bzPublishMedia=async function(){
     if(!currentUser)throw new Error('Firebase akkaunti topilmadi. Qayta kiring.');
     user=currentUser.uid;
     const mimeType=uploadFile.type||((check.kind==='video')?'video/mp4':'image/jpeg');
-    const signResponse=await fetch('/api/media',{
+    const signResponse=await fetch('https://bruz-psi.vercel.app/api/media',{
       method:'POST',cache:'no-store',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},
       body:JSON.stringify({type,name:uploadFile.name,mimeType})
