@@ -4324,6 +4324,7 @@ window.alert = function (msg) {
 <script>
 // ===== BRUZ AI: real answers via Cloudflare Worker (set BRUZ_AI_URL after deploy)
 const BRUZ_AI_URL = 'https://bruzb.quchqarovotabek692.workers.dev';
+const BRUZ_CHAT_API_URL = 'https://bruz-psi.vercel.app/api/chat';
 
 // Firebase ID tokenini AI va Cloudinary so‘rovlariga bir xil usulda qo‘shish.
 window.bruzGetFirebaseIdToken = async function(){
@@ -4388,7 +4389,7 @@ const BRUZ_KB = "1. [group_create]\nGuruh ochish uchun: asosiy sahifada yuqorida
     var timeout = new Promise(function(res){ timer = setTimeout(function(){ res({ timeout: true }); }, 45000); });
     try {
       var idToken = await window.bruzGetFirebaseIdToken();
-      var req = fetch(BRUZ_AI_URL, {
+      var req = fetch(BRUZ_CHAT_API_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
