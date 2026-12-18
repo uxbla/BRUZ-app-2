@@ -6482,8 +6482,7 @@ window.bzValidateMedia=async function(file,type){
   const isVideo=file.type.startsWith('video/')||videoExt.includes(ext);
   if(!isImage&&!isVideo)throw new Error('Bu fayl turi qo‘llab-quvvatlanmaydi.');
   if(type==='reel'&&!isVideo)throw new Error('Reels uchun video tanlang.');
-  if(type==='story'&&file.size>60*1024*1024)throw new Error('Story videosi yoki rasmi 60 MB dan kichik bo‘lsin.');
-  if(type!=='story'&&file.size>100*1024*1024)throw new Error('Fayl 100 MB dan kichik bo‘lsin.');
+  if(file.size>25*1024*1024)throw new Error('Fayl 25 MB dan kichik bo‘lsin.');
   if(isVideo){
     const url=URL.createObjectURL(file);
     try{
@@ -6540,47 +6539,28 @@ window.bzPublishMedia=async function(){
     const me=profile();
     const safeName=uploadFile.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90);
     btn.textContent='Ruxsat olinmoqda…';
-    window.bzSetUploadProgress(0,'Cloudinary bilan ulanish…');
+    window.bzSetUploadProgress(0,'Supabase Storage bilan ulanish…');
 
     const idToken=await window.bruzGetFirebaseIdToken();
     const currentUser=auth();
     if(!currentUser)throw new Error('Firebase akkaunti topilmadi. Qayta kiring.');
     user=currentUser.uid;
-    const authController=new AbortController();
-    const authTimer=setTimeout(()=>authController.abort(),20000);
-    let authResponse,authData={};
-    try{
-      authResponse=await fetch(BRUZ_AI_URL+'/cloudinary-signature',{
-        method:'POST',mode:'cors',cache:'no-store',
-        headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},
-        body:JSON.stringify({type}),signal:authController.signal
-      });
-      const authText=await authResponse.text();
-      try{authData=JSON.parse(authText||'{}')}catch(_){authData={error:authText.slice(0,160)}}
-    }catch(authError){
-      if(authError?.name==='AbortError')throw new Error('Cloudinary ruxsat serveri 20 soniyada javob bermadi. Worker holatini tekshiring.');
-      throw new Error('Cloudinary ruxsat serveriga ulanib bo‘lmadi. Internet yoki Worker manzilini tekshiring.');
-    }finally{clearTimeout(authTimer)}
-    if(!authResponse?.ok)throw new Error(authData.error||authData.message||'Cloudinary ruxsat xatosi (HTTP '+(authResponse?.status||0)+').');
-    const cloudName=authData.cloudName||authData.cloud_name;
-    const apiKey=authData.apiKey||authData.api_key;
-    const timestamp=Number(authData.timestamp);
-    const signature=authData.signature;
-    const folder=authData.folder||`social/${user}/${type}`;
-    if(!cloudName||!apiKey||!Number.isFinite(timestamp)||!signature)throw new Error('Worker Cloudinary imzo ma’lumotlarini to‘liq yubormadi.');
-
+    const mimeType=uploadFile.type||((check.kind==='video')?'video/mp4':'image/jpeg');
+    const signResponse=await fetch('/api/media',{
+      method:'POST',cache:'no-store',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},
+      body:JSON.stringify({type,name:uploadFile.name,mimeType})
+    });
+    const signData=await signResponse.json().catch(()=>({}));
+    if(!signResponse.ok)throw new Error(signData.error||'Supabase yuklash ruxsati olinmadi (HTTP '+signResponse.status+').');
+    if(!signData.signedUrl||!signData.publicUrl||!signData.path)throw new Error('Supabase serveri yuklash manzilini to‘liq bermadi.');
     btn.textContent='Yuklanmoqda…';
-    const form=new FormData();
-    form.append('file',uploadFile);
-    form.append('api_key',apiKey);
-    form.append('timestamp',String(timestamp));
-    form.append('signature',signature);
-    form.append('folder',folder);
-    const resourceType=uploadFile.type&&uploadFile.type.startsWith('video/')?'video':'image';
+    window.bzSetUploadProgress(0,'Supabase Storage bilan yuklanmoqda…');
     const uploaded=await new Promise((resolve,reject)=>{
       const xhr=new XMLHttpRequest();
       window.__bzUploadTask={cancel:()=>xhr.abort()};
-      xhr.open('POST',`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${resourceType}/upload`);
+      xhr.open('PUT',signData.signedUrl);
+      xhr.setRequestHeader('Content-Type',mimeType);
       xhr.upload.onprogress=event=>{
         if(event.lengthComputable){
           const pct=100*event.loaded/event.total;
@@ -6588,23 +6568,24 @@ window.bzPublishMedia=async function(){
         }
       };
       xhr.onload=()=>{
-        let result={};
-        try{result=JSON.parse(xhr.responseText||'{}')}catch(e){result={error:(xhr.responseText||'').slice(0,180)}}
-        if(xhr.status>=200&&xhr.status<300&&result.secure_url)resolve(result);
-        else reject(new Error(result.error?.message||result.message||'Cloudinary yuklash xatosi (HTTP '+xhr.status+').'));
+        if(xhr.status>=200&&xhr.status<300)resolve(true);
+        else{
+          let detail='';try{detail=JSON.parse(xhr.responseText||'{}').message||''}catch(_){}
+          reject(new Error(detail||'Supabase fayl yuklash xatosi (HTTP '+xhr.status+').'));
+        }
       };
       xhr.timeout=300000;
-      xhr.onerror=()=>reject(new Error('Cloudinary yuklash so‘rovi tarmoq sabab to‘xtadi. Internetni tekshiring.'));
-      xhr.ontimeout=()=>reject(new Error('Cloudinary yuklashi 5 daqiqada tugamadi. Kichikroq fayl bilan urinib ko‘ring.'));
+      xhr.onerror=()=>reject(new Error('Supabase yuklash so‘rovi tarmoq sabab to‘xtadi. Internetni tekshiring.'));
+      xhr.ontimeout=()=>reject(new Error('Yuklash 5 daqiqada tugamadi. Kichikroq fayl bilan urinib ko‘ring.'));
       xhr.onabort=()=>reject(new Error('storage/canceled'));
-      xhr.send(form);
+      xhr.send(uploadFile);
     });
     window.__bzUploadTask=null;
-    const uploadedUrl=uploaded.secure_url;
+    const uploadedUrl=signData.publicUrl;
     const now=Date.now();
     const data={
       uid:user,ownerName:me.name,ownerUsername:me.username,ownerPhoto:me.photo,
-      mediaUrl:uploadedUrl,mediaPath:null,mediaFileId:uploaded.public_id||null,mediaType:check.kind,caption,audience,
+      mediaUrl:uploadedUrl,mediaPath:signData.path,mediaFileId:null,mediaType:check.kind,caption,audience,
       kind:type==='story'?'story':type==='reel'?'reel':'post',
       createdMs:now,updatedMs:now,allowComments:true,allowShare:true,
       quality,mediaWidth:check.width||null,mediaHeight:check.height||null,
