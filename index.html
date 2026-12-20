@@ -6647,7 +6647,7 @@ window.bzRemoveCategory=function(n){if(!confirm('“'+n+'” bo‘limi va ichida
 window.bzAddCustomItem=function(n){inputModal(n+' · yangi element nomi','',title=>{if(!title)return toast('Nom kiriting');customItems[n]=customItems[n]||[];customItems[n].push({id:'c'+Date.now(),title:title.slice(0,60),desc:'',created:Date.now()});saveCats();window.render()})};
 window.bzEditCustomItem=function(n,id){const x=(customItems[n]||[]).find(v=>v.id===id);if(!x)return;inputModal('Element nomini tahrirlash',x.title,v=>{if(!v)return;x.title=v.slice(0,60);saveCats();window.render()})};
 window.bzDeleteCustomItem=function(n,id){if(!confirm('Bu element o‘chirilsinmi?'))return;customItems[n]=(customItems[n]||[]).filter(x=>x.id!==id);saveCats();window.render()};
-const oldSettings=window.renderSettings;window.renderSettings=function(){oldSettings();const area=$('content');if(!area)return;area.insertAdjacentHTML('beforeend',`<div class="section">O‘Z BO‘LIMLARINGIZ</div><div class="setrow"><div>Shaxsiy bo‘limlar<small>Guruhlar, kanallar va kontaktlar yonida ko‘rinadi</small></div><button onclick="bzAddCategory()">＋ Qo‘shish</button></div><div id="bzCategorySettings">${customCats.map(n=>`<div class="setrow"><div>${escx(n)}<small>${(customItems[n]||[]).length} ta element</small></div><button onclick="bzRemoveCategory('${escx(n)}')">O‘chirish</button></div>`).join('')}</div>`)}
+const oldSettings=window.renderSettings;window.renderSettings=function(){oldSettings();if(window.__bzReturnToChat){window.__bzReturnToChat=false;setTimeout(()=>window.settingsOpen&&window.settingsOpen('chat'),60)}};
 function renderTabs(){const host=$('tabs');if(!host)return;const base=[['groups','GURUHLAR'],['channels','KANALLAR'],['friends','KONTAKTLAR'],['all','HAMMASI']];host.innerHTML=base.map(([k,v])=>`<button class="${currentSub===k?'active':''}" onclick="sub('${k}',this)">${v}</button>`).join('')+customCats.map(n=>`<button class="${activeCustom===n?'active':''}" onclick="bzOpenCustomTab('${escx(n)}',this)">${escx(n)}</button>`).join('')}
 window.bzOpenCustomTab=function(n,b){activeCustom=n;currentSub='custom';document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b?.classList.add('active');window.render()};const baseSub=window.sub;window.sub=function(s,b){activeCustom='';baseSub(s,b)};
 function renderCustom(){const a=$('content'),items=customItems[activeCustom]||[];renderTabs();a.innerHTML=`<div class="bz-custom-head"><b>${escx(activeCustom)}</b><button onclick="bzAddCustomItem('${escx(activeCustom)}')">＋ Qo‘shish</button></div>`+(items.length?items.map(x=>`<div class="row bz-custom-row" data-custom="${escx(activeCustom)}" data-id="${escx(x.id)}"><div class="avatar">${escx((x.title||'?')[0].toUpperCase())}</div><div class="info"><div class="title">${escx(x.title)}</div><div class="sub">${escx(x.desc||'')}</div></div><button onclick="bzEditCustomItem('${escx(activeCustom)}','${escx(x.id)}')">Tahrirlash</button><button onclick="bzDeleteCustomItem('${escx(activeCustom)}','${escx(x.id)}')">×</button></div>`).join(''):'<div class="empty"><strong>Hozircha bo‘sh</strong>Bu bo‘limga o‘zingiz element qo‘shing.</div>')}
@@ -6934,6 +6934,28 @@ document.addEventListener('keydown',event=>{
 })();
 </script>
 
+
+<script id="bruz-chat-settings-complete-manager">
+(function(){
+ const originalOpen=window.settingsOpen;
+ if(typeof originalOpen!=='function')return;
+ window.settingsOpen=function(key){const result=originalOpen.apply(this,arguments);if(key==='chat')setTimeout(renderManager,40);return result};
+ function renderManager(){
+  const host=document.getElementById('content');if(!host||!host.textContent.includes('Chat sozlamalari'))return;
+  host.querySelector('.bz-chat-own-manager')?.remove();
+  let cats=[],items={};try{cats=JSON.parse(localStorage.getItem('bruz_custom_categories')||'[]');items=JSON.parse(localStorage.getItem('bruz_custom_items')||'{}')}catch(e){}
+  const group=document.createElement('div');group.className='st-group bz-chat-own-manager';
+  const rows=cats.map(n=>'<div class="st-row bz-own-category-row"><div class="st-txt"><div class="st-t">'+String(n).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div><div class="st-s">'+((items[n]||[]).length)+' ta element</div></div><button type="button" class="bz-own-remove" data-name="'+String(n).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">O‘chirish</button></div>').join('');
+  group.innerHTML='<div class="st-row"><span class="st-ic" style="background:#1685ef">▦</span><div class="st-txt"><div class="st-t">O‘z bo‘limingiz</div><div class="st-s">Shaxsiy bo‘limlar va elementlarni boshqarish</div></div><button type="button" class="bz-own-add">＋ Qo‘shish</button></div>'+ (rows||'<div class="st-row"><div class="st-txt"><div class="st-s">Hozircha shaxsiy bo‘lim yo‘q</div></div></div>');
+  group.querySelector('.bz-own-add').onclick=()=>{window.__bzReturnToChat=true;window.bzAddCategory?.()};
+  group.querySelectorAll('.bz-own-remove').forEach(b=>b.onclick=()=>{window.__bzReturnToChat=true;window.bzRemoveCategory?.(b.dataset.name)});
+  host.appendChild(group);
+ }
+ const add=window.bzAddCategory,remove=window.bzRemoveCategory;
+ if(typeof add==='function')window.bzAddCategory=function(){window.__bzReturnToChat=true;return add.apply(this,arguments)};
+ if(typeof remove==='function')window.bzRemoveCategory=function(){window.__bzReturnToChat=true;return remove.apply(this,arguments)};
+})();
+</script>
 </body>
 </html>
 <style id="bruz-reels-final-alignment-v5">
@@ -7598,10 +7620,7 @@ function addHeaderAccount(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addHeaderAccount,{once:true});else addHeaderAccount();
 window.addEventListener('load',addHeaderAccount);
 const headerObserver=new MutationObserver(addHeaderAccount);headerObserver.observe(document.documentElement,{childList:true,subtree:true});
-window.bzOpenOwnSections=function(){
- const b=document.querySelectorAll('.bottom button')[2];if(typeof nav==='function'&&b)nav('settings',b);
- setTimeout(()=>{const e=document.getElementById('bzCategorySettings')||[...document.querySelectorAll('.section')].find(x=>x.textContent.includes('O‘Z BO‘LIMLARINGIZ'));e?.scrollIntoView({behavior:'smooth',block:'center'})},250);
-};
+window.bzOpenOwnSections=function(){if(typeof window.settingsOpen==='function')window.settingsOpen('chat');setTimeout(()=>document.querySelector('.bz-chat-own-manager')?.scrollIntoView({behavior:'smooth',block:'center'}),100)};
 window.__bzActivePostId='';
 window.bzOpenComments=async function(id){
  window.__bzActivePostId=id;const modal=$('bzCommentsModal'),list=$('bzCommentsList');if(!modal||!list)return;
