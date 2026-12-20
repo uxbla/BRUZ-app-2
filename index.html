@@ -7087,3 +7087,107 @@ observer.observe(document.documentElement,{childList:true,subtree:true,attribute
 })();
 </script>
 
+
+
+<style id="bruz-unified-function-icons-v1">
+.bz-icon{width:23px;height:23px;display:inline-block;flex:0 0 auto;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bz-icon-sm{width:18px;height:18px}
+.bz-icon-lg{width:27px;height:27px}
+.bz-reel-side button .bz-icon{width:27px;height:27px}
+.bz-reel-side button.bz-liked .bz-icon{fill:currentColor}
+.bz-story-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.bz-social-icon-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.bz-icon-button{display:inline-grid;place-items:center}
+.bz-reels-create .bz-icon{width:23px;height:23px}
+.bz-story-close .bz-icon{width:22px;height:22px}
+#bzMediaPickText .bz-icon{width:25px;height:25px}
+body:not(.dark) .bz-social-sheet .bz-icon,body:not(.dark) .bz-story-comment .bz-icon{color:var(--text,#111)}
+body.dark .bz-social-sheet .bz-icon{color:var(--text,#fff)}
+</style>
+<script id="bruz-unified-function-icons-v1-js">
+(function(){
+'use strict';
+const paths={
+heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/>',
+comment:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
+share:'<path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/>',
+bookmark:'<path d="M6 4.5A2.5 2.5 0 0 1 8.5 2h7A2.5 2.5 0 0 1 18 4.5V22l-6-4-6 4z"/>',
+download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+userPlus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/>',
+more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+reels:'<rect x="3" y="2" width="18" height="20" rx="4"/><path d="m10 8 6 4-6 4zM3 8h18M8 2l4 6m2-6 4 6"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.2a2 2 0 1 1-4 0V19a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1A2 2 0 1 1 7 2.5l.1.1a1.7 1.7 0 0 0 1.8.3 1.7 1.7 0 0 0 1-1.5V1a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8 1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.5 1 1.7 1.7 0 0 0-.1 2.1z"/>',
+bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+video:'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>',
+mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>',
+volume:'<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>',
+close:'<path d="m18 6-12 12M6 6l12 12"/>',
+back:'<path d="m15 18-6-6 6-6"/>',
+forward:'<path d="m9 18 6-6-6-6"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/>',
+info:'<circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-8h.01"/>',
+pin:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>',
+link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/>',
+flag:'<path d="M4 22V4m0 1c6-5 10 5 16 0v12c-6 5-10-5-16 0"/>',
+flame:'<path d="M12 22c4.5 0 7-3 7-7 0-3-2-5-4-7 0 3-2 4-2 4 0-5-3-8-5-10 0 5-4 8-4 13 0 4 3 7 8 7z"/>',
+smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+hand:'<path d="M8 12V5a2 2 0 0 1 4 0v6-2a2 2 0 0 1 4 0v3-1a2 2 0 0 1 4 0v5c0 4-3 7-7 7h-2c-2 0-3-1-4-3l-3-5a2 2 0 0 1 4-2z"/>',
+edit:'<path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/>',
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'
+};
+window.bzIcon=function(name,cls,filled){
+ const d=paths[name]||paths.info;
+ return '<svg class="bz-icon '+(cls||'')+(filled?' bz-icon-filled':'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+d+'</svg>';
+};
+function iconButton(button,name,keepLabel){
+ if(!button||button.dataset.bzIconReady)return;
+ const small=button.querySelector('small');
+ const label=small?small.outerHTML:'';
+ button.innerHTML=window.bzIcon(name,'',button.classList.contains('bz-liked'))+(keepLabel&&label?label:'');
+ button.dataset.bzIconReady='1';
+}
+function decorate(){
+ document.querySelectorAll('.bz-reel-side').forEach(side=>{
+  const buttons=[...side.querySelectorAll('button')];
+  const names=['heart','comment','share','bookmark','download'];
+  buttons.forEach((b,i)=>iconButton(b,names[i]||'more',true));
+ });
+ document.querySelectorAll('.bz-story-actions button').forEach(b=>{
+  if(b.dataset.bzIconReady)return;
+  const action=b.getAttribute('onclick')||'';
+  let name='more';
+  if(action.includes('bzStoryLike'))name='heart';
+  else if(action.includes('Comment'))name='comment';
+  else if(action.includes('bzStoryReact'))name='heart';
+  else if(action.includes('bzEditStory'))name='edit';
+  else if(action.includes('bzStoryViews'))name='eye';
+  else if(action.includes('bzDeleteStory'))name='trash';
+  b.innerHTML=window.bzIcon(name,'bz-icon-sm')+'<span>'+b.textContent.trim()+'</span>';
+  b.dataset.bzIconReady='1';
+ });
+ document.querySelectorAll('.bz-reels-create').forEach(b=>{
+  if(b.dataset.bzIconReady)return;b.innerHTML=window.bzIcon('plus');b.dataset.bzIconReady='1';
+ });
+ document.querySelectorAll('.bz-story-close').forEach(b=>{
+  if(b.dataset.bzIconReady)return;b.innerHTML=window.bzIcon('close');b.dataset.bzIconReady='1';
+ });
+ const pick=$('bzMediaPickText');
+ if(pick&&!pick.dataset.bzIconReady){pick.innerHTML=window.bzIcon('video','bz-icon-lg')+'<span> Rasm yoki video tanlang</span>';pick.dataset.bzIconReady='1'}
+ document.querySelectorAll('.bz-entity-menu button').forEach(b=>{
+  if(b.dataset.bzIconReady)return;
+  const t=b.textContent.trim(),name=t.includes('Sozlamalar')?'settings':t.includes('Tahrirlash')?'edit':t.includes('O‘chirish')?'trash':'more';
+  b.innerHTML=window.bzIcon(name,'bz-icon-sm')+' '+t.replace(/^[⚙✎]\s*/,'');b.dataset.bzIconReady='1';
+ });
+}
+const obs=new MutationObserver(decorate);
+obs.observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',decorate,{once:true});else decorate();
+window.addEventListener('load',decorate,{once:true});
+})();
+</script>
+
