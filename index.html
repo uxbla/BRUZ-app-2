@@ -6622,7 +6622,7 @@ window.bzEditStory=function(id){const x=storyCache.find(v=>v.id===id);if(!x||x.u
 window.bzStoryViews=async function(id){try{const n=await countDocs(col('stories').doc(id),'views');toast('Story ko‘rishlari: '+fmt(n))}catch(e){toast('Ko‘rishlar olinmadi')}};
 window.bzDeleteStory=async function(id){const x=storyCache.find(v=>v.id===id);if(!x||x.uid!==uid())return;if(!confirm('Story o‘chirilsinmi?'))return;try{await col('stories').doc(id).delete();if(x.mediaPath)try{await stx().ref().child(x.mediaPath).delete()}catch(_){}window.bzCloseStory();await window.bzLoadStories();toast('Story o‘chirildi')}catch(e){toast('O‘chirilmadi: '+(e.code||e.message))}};
 window.bzLoadSocial=async function(){if(!uid())return;try{const s=await col('posts').orderBy('createdMs','desc').limit(100).get(),a=[];for(const d of s.docs){const x={id:d.id,...d.data()};if(x.kind==='reel'&&await canSee(x))a.push(x)}reelCache=a;await renderReels()}catch(e){console.error('Reels load',e);const a=$('content');if(a)a.innerHTML=`<div class="bz-reels-head bz-reels-topbar"><strong>Reels</strong><button class="bz-reels-create" aria-label="Reel yaratish" title="Reel yaratish" onclick="bzOpenComposer('reel')">＋</button></div><div class="empty"><strong>Reels yuklanmadi</strong>${escx(e.code||e.message||'Firebase xatosi')}</div>`}};
-async function renderReels(){const a=$('content');if(!a||currentNav!=='reels')return;let h=`<div class="bz-reels-head bz-reels-topbar"><strong>Reels</strong><button class="bz-reels-create" aria-label="Reel yaratish" title="Reel yaratish" onclick="bzOpenComposer('reel')">＋</button></div>`;if(!reelCache.length)h+='<div class="empty"><strong>Hozircha Reels yo‘q</strong>Birinchi videoni joylang.</div>';else h+='<div class="bz-reels-feed" id="bzReelsFeed"></div>';a.innerHTML=h;if(!reelCache.length)return;const feed=$('bzReelsFeed');for(const x of reelCache){const ref=col('posts').doc(x.id),c=await counts(ref);let liked=false;try{liked=(await ref.collection('likes').doc(uid()).get()).exists}catch(_){}const card=document.createElement('article');card.className='bz-reel';card.innerHTML=`<video src="${escx(x.mediaUrl)}" muted loop playsinline preload="metadata" data-reel="${escx(x.id)}"></video><div class="bz-reel-shade"></div><div class="bz-reel-side"><button onclick="bzLike('${escx(x.id)}')">${liked?'♥':'♡'}<small>${fmt(c.likes)}</small></button><button onclick="bzOpenComments('${escx(x.id)}')">◯<small>${fmt(c.comments)}</small></button><button onclick="bzShare('${escx(x.id)}')">➤<small>Ulashish</small></button><button onclick="bzSavePost('${escx(x.id)}')">▢<small>Saqlash</small></button></div><div class="bz-reel-caption"><div class="bz-reel-author">${x.ownerPhoto?'<img class="bz-reel-avatar" src="'+escx(x.ownerPhoto)+'" alt="" onerror="this.style.display=\'none\'">':'<span class="bz-reel-avatar">'+escx((x.ownerName||'B')[0])+'</span>'}<b>${escx(x.ownerUsername?'@'+x.ownerUsername:x.ownerName||'BRUZ foydalanuvchisi')}</b><button onclick="bzFollow('${escx(x.uid)}')">Obuna bo‘lish</button></div><div class="bz-reel-text">${escx(x.caption||'')}</div><small>${fmt(c.views)} marta ko‘rilgan</small>${x.uid===uid()?`<button onclick="bzEditPost('${escx(x.id)}')">Tahrirlash</button><button onclick="bzDeletePost('${escx(x.id)}')">O‘chirish</button>`:''}</div>`;feed.appendChild(card)}const videos=[...feed.querySelectorAll('video')];if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(en=>{const v=en.target;if(en.isIntersecting&&en.intersectionRatio>.72){videos.forEach(other=>{if(other!==v)other.pause()});v.play().catch(()=>{});window.bzCountView(v.dataset.reel)}else v.pause()}),{root:feed,threshold:[.25,.72,.9]});videos.forEach(v=>io.observe(v))}else videos.forEach(v=>v.addEventListener('click',()=>v.paused?v.play():v.pause()))}
+async function renderReels(){const a=$('content');if(!a||currentNav!=='reels')return;let h=`<div class="bz-reels-head bz-reels-topbar"><strong>Reels</strong><button class="bz-reels-create" aria-label="Reel yaratish" title="Reel yaratish" onclick="bzOpenComposer('reel')">＋</button></div>`;if(!reelCache.length)h+='<div class="empty"><strong>Hozircha Reels yo‘q</strong>Birinchi videoni joylang.</div>';else h+='<div class="bz-reels-feed" id="bzReelsFeed"></div>';a.innerHTML=h;if(!reelCache.length)return;const feed=$('bzReelsFeed');for(const x of reelCache){const ref=col('posts').doc(x.id),c=await counts(ref);let liked=false;try{liked=(await ref.collection('likes').doc(uid()).get()).exists}catch(_){}const card=document.createElement('article');card.className='bz-reel';card.innerHTML=`<video src="${escx(x.mediaUrl)}" muted loop playsinline preload="metadata" data-reel="${escx(x.id)}"></video><div class="bz-reel-shade"></div><div class="bz-reel-side"><button onclick="bzLike('${escx(x.id)}')">${liked?'♥':'♡'}<small>${fmt(c.likes)}</small></button><button onclick="bzOpenComments('${escx(x.id)}')">◯<small>${fmt(c.comments)}</small></button><button onclick="bzShare('${escx(x.id)}')">➤<small>Ulashish</small></button><button onclick="bzSavePost('${escx(x.id)}')">▢<small>Saqlash</small></button></div><div class="bz-reel-caption"><div class="bz-reel-author">${x.ownerPhoto?'<button type="button" class="bz-reel-avatar-hit" data-profile="'+escx(x.uid)+'"><img class="bz-reel-avatar" src="'+escx(x.ownerPhoto)+'" alt=""></button>':'<button type="button" class="bz-reel-avatar bz-reel-avatar-fallback" data-profile="'+escx(x.uid)+'">'+escx((x.ownerName||'B')[0])+'</button>'}<b>${escx(x.ownerUsername?'@'+x.ownerUsername:x.ownerName||'BRUZ foydalanuvchisi')}</b><button onclick="bzFollow('${escx(x.uid)}')">Obuna bo‘lish</button></div><div class="bz-reel-text">${escx(x.caption||'')}</div><small>${fmt(c.views)} marta ko‘rilgan</small>${x.uid===uid()?`<button onclick="bzEditPost('${escx(x.id)}')">Tahrirlash</button><button onclick="bzDeletePost('${escx(x.id)}')">O‘chirish</button>`:''}</div>`;feed.appendChild(card)}const videos=[...feed.querySelectorAll('video')];if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(en=>{const v=en.target;if(en.isIntersecting&&en.intersectionRatio>.72){videos.forEach(other=>{if(other!==v)other.pause()});v.play().catch(()=>{});window.bzCountView(v.dataset.reel)}else v.pause()}),{root:feed,threshold:[.25,.72,.9]});videos.forEach(v=>io.observe(v))}else videos.forEach(v=>v.addEventListener('click',()=>v.paused?v.play():v.pause()))}
 async function recordView(type,id){if(!uid())return;try{const ref=col(type).doc(id),d=await ref.get();if(!d.exists||d.data().uid===uid())return;const v=ref.collection('views').doc(uid()),old=await v.get();if(!old.exists)await v.set({uid:uid(),viewedAt:Date.now()})}catch(e){console.warn('view count',e.code||e.message)}}
 window.bzCountView=id=>recordView('posts',id);
 window.bzLike=async function(id){try{const r=col('posts').doc(id),l=r.collection('likes').doc(uid()),d=await l.get();if(d.exists)await l.delete();else await l.set({uid:uid(),createdAt:Date.now()});toast(d.exists?'Layk bekor qilindi':'Layk qo‘yildi');if(currentNav==='reels')window.bzLoadSocial()}catch(e){toast('Layk saqlanmadi: '+(e.code||e.message))}};
@@ -7490,6 +7490,175 @@ window.bzDownloadVideo=async function(id){
   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.download='BRUZ-Reel-'+id+'.mp4';document.body.appendChild(a);a.click();a.remove();
   notify('Brauzer video manzilini ochdi. Yuklashni brauzer menyusidan tanlang.');
  }
+};
+})();
+</script>
+
+
+
+<style id="bruz-social-account-comments-v3">
+.bz-reel-author{gap:2mm!important;align-items:center!important}
+.bz-reel-avatar-hit{display:inline-flex;flex:0 0 34px;width:34px;height:34px;padding:0;border:0;background:transparent;border-radius:50%;overflow:hidden}
+.bz-reel-author .bz-reel-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover}
+.bz-reel-avatar-fallback{display:grid;place-items:center;border:1px solid #ffffff44;background:#303744;color:#fff;font-weight:800}
+.bz-reel-author b{cursor:pointer}
+.bz-reel-side button{min-width:46px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.bz-reel-side button .bz-icon{width:25px;height:25px}
+.bz-reel-side button small{font-size:11px;line-height:1.1}
+#bzCommentsModal .bz-social-sheet{gap:0}
+#bzCommentsModal .bz-sheet-head{padding-bottom:12px;border-bottom:1px solid var(--border)}
+.bz-comments-list{padding:4px 0 10px}
+.bz-comment{padding:14px 2px;gap:7px}
+.bz-comment-top{display:flex;align-items:center;gap:8px}
+.bz-comment-avatar{width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:grid;place-items:center;background:var(--light);color:var(--text);font-weight:800;overflow:hidden}
+.bz-comment-avatar img{width:100%;height:100%;object-fit:cover}
+.bz-comment-meta{min-width:0;flex:1}
+.bz-comment-meta b{display:block;font-size:13px}
+.bz-comment-meta small{color:var(--sub);font-size:11px}
+.bz-comment-text{padding-left:40px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.bz-comment-tools{padding-left:40px;display:flex;align-items:center;gap:16px}
+.bz-comment-tools button{border:0;background:transparent;color:var(--sub);font-size:12px;font-weight:650;padding:4px 0}
+.bz-comment-tools button.liked{color:#ff3048}
+.bz-comment-replies{margin:6px 0 0 40px;padding-left:12px;border-left:2px solid var(--border)}
+.bz-comment-reply{font-size:12px;line-height:1.45;padding:5px 0;color:var(--text)}
+.bz-reply-compose{display:flex;gap:7px;margin:8px 0 4px}
+.bz-reply-compose input{flex:1;min-width:0;border:1px solid var(--border);border-radius:13px;background:var(--light);color:var(--text);padding:10px 12px}
+.bz-reply-compose button{border:0;border-radius:12px;background:var(--bz-ig-blue);color:white;padding:0 13px;font-weight:700}
+.bz-comment-compose{padding:12px 0 max(10px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}
+.bz-comment-compose textarea{min-height:48px;max-height:100px;border-radius:18px}
+.bz-story-actions{gap:2mm!important}
+.bz-story-actions .bz-story-comment-open{width:15mm;min-width:15mm;height:44px;padding:0 10px!important;border-radius:999px!important;justify-content:center}
+.bz-story-actions .bz-story-like{width:44px!important;height:44px!important;min-height:44px!important}
+.bz-profile-modal,.bz-stats-modal{position:fixed;inset:0;z-index:19500;display:none;align-items:flex-end;justify-content:center;background:#0008;backdrop-filter:blur(7px)}
+.bz-profile-modal.open,.bz-stats-modal.open{display:flex}
+.bz-profile-card,.bz-stats-card{width:min(100%,600px);max-height:90dvh;overflow:auto;background:var(--bg);color:var(--text);border-radius:26px 26px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -15px 55px #0004}
+.bz-profile-head{display:flex;align-items:center;gap:13px}
+.bz-profile-head img,.bz-profile-head .fallback{width:68px;height:68px;border-radius:50%;object-fit:cover;background:var(--light);display:grid;place-items:center;font-size:25px;font-weight:800}
+.bz-profile-head h3{margin:0;font-size:18px}
+.bz-profile-head small{color:var(--sub)}
+.bz-profile-stats{display:flex;justify-content:space-around;margin:18px 0;padding:13px 0;border-block:1px solid var(--border)}
+.bz-profile-stats span{display:grid;text-align:center;font-size:12px;color:var(--sub)}
+.bz-profile-stats b{font-size:17px;color:var(--text)}
+.bz-profile-bio{font-size:13px;line-height:1.5;margin:10px 2px}
+.bz-profile-actions{display:flex;gap:8px;margin:12px 0}
+.bz-profile-actions button{flex:1;border:0;border-radius:13px;padding:12px;background:var(--bz-ig-blue);color:#fff;font-weight:750}
+.bz-profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.bz-profile-grid button{aspect-ratio:1;border:0;padding:0;background:#111;overflow:hidden}
+.bz-profile-grid img{width:100%;height:100%;object-fit:cover}
+.bz-stats-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bz-stats-head h3{margin:0;font-size:18px}
+.bz-stats-tabs{display:flex;gap:8px;margin-bottom:12px}
+.bz-stats-tabs button{flex:1;border:0;border-radius:12px;padding:10px;background:var(--light);color:var(--text);font-weight:700}
+.bz-stats-tabs button.active{background:var(--bz-ig-blue);color:white}
+.bz-stats-user{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--border)}
+.bz-stats-user img,.bz-stats-user .fallback{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--light);display:grid;place-items:center}
+.bz-header-account{border:0;background:transparent;color:var(--sub);font-size:11px;font-weight:650;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 7px;border-radius:9px}
+.bz-header-account:active{background:var(--light)}
+.bz-social-icon-btn{width:42px;height:42px;min-width:42px;display:inline-grid;place-items:center;border:0;border-radius:14px;background:var(--light);color:var(--text)}
+.bz-feature-icon{width:21px;height:21px;display:inline-block;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<script id="bruz-social-account-comments-v3-js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),fs=()=>firebase.firestore(),me=()=>firebase.auth().currentUser?.uid||'';
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={
+heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>',
+reply:'<path d="m9 17-5-5 5-5M4 12h10a6 6 0 0 1 6 6v1"/>',
+close:'<path d="m18 6-12 12M6 6l12 12"/>',
+folder:'<path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+};
+const icon=n=>'<svg class="bz-feature-icon" viewBox="0 0 24 24" aria-hidden="true">'+(icons[n]||icons.heart)+'</svg>';
+window.bzFeatureIcon=icon;
+function toast(t){if(typeof window.toast==='function')window.toast(t);else console.log(t)}
+function addHeaderAccount(){
+ const brand=document.querySelector('.header .brand');if(!brand||brand.querySelector('.bz-header-account'))return;
+ const b=document.createElement('button');b.type='button';b.className='bz-header-account';
+ const name=localStorage.getItem('bruz_profile_username')||localStorage.getItem('bruz_profile_name')||'Akkaunt';
+ b.textContent=name.startsWith('@')?name:'@'+name.replace(/\s+/g,'').toLowerCase();b.title='Akkauntlarni almashtirish';
+ b.addEventListener('click',e=>{e.stopPropagation();window.bzOpenAccounts?.()});
+ const title=brand.querySelector('b');if(title)title.after(b);else brand.appendChild(b);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addHeaderAccount,{once:true});else addHeaderAccount();
+window.addEventListener('load',addHeaderAccount);
+const headerObserver=new MutationObserver(addHeaderAccount);headerObserver.observe(document.documentElement,{childList:true,subtree:true});
+window.bzOpenOwnSections=function(){
+ const b=document.querySelectorAll('.bottom button')[2];if(typeof nav==='function'&&b)nav('settings',b);
+ setTimeout(()=>{const e=document.getElementById('bzCategorySettings')||[...document.querySelectorAll('.section')].find(x=>x.textContent.includes('O‘Z BO‘LIMLARINGIZ'));e?.scrollIntoView({behavior:'smooth',block:'center'})},250);
+};
+window.__bzActivePostId='';
+window.bzOpenComments=async function(id){
+ window.__bzActivePostId=id;const modal=$('bzCommentsModal'),list=$('bzCommentsList');if(!modal||!list)return;
+ modal.classList.add('open');list.innerHTML='<div class="bz-hint">Izohlar yuklanmoqda…</div>';
+ try{
+  const snap=await fs().collection('posts').doc(id).collection('comments').orderBy('createdAt','asc').limit(100).get();
+  if(!snap.size){list.innerHTML='<div class="bz-hint">Hozircha izoh yo‘q. Birinchi izohni yozing.</div>';return}
+  const html=await Promise.all(snap.docs.map(async d=>{
+   const x=d.data(),lr=d.ref.collection('likes'),rr=d.ref.collection('replies');
+   const [likes,mine,replies,user]=await Promise.all([lr.get().catch(()=>({size:0})),lr.doc(me()).get().catch(()=>({exists:false})),rr.orderBy('createdAt','asc').limit(30).get().catch(()=>({docs:[]})),fs().collection('users').doc(x.uid||'').get().catch(()=>null)]);
+   const u=user?.exists?user.data():{},name=x.name||u.username||u.name||'Foydalanuvchi',photo=u.photo||u.photoURL||'';
+   const replyHtml=replies.docs.map(q=>{const z=q.data();return '<div class="bz-comment-reply"><b>'+safe(z.name||'Foydalanuvchi')+'</b> '+safe(z.text)+'</div>'}).join('');
+   return '<article class="bz-comment" data-comment-id="'+safe(d.id)+'"><div class="bz-comment-top"><span class="bz-comment-avatar">'+(photo?'<img src="'+safe(photo)+'" alt="">':safe(name[0]||'B'))+'</span><span class="bz-comment-meta"><b>'+safe(name)+'</b><small>'+new Date(x.createdAt||Date.now()).toLocaleString('uz-UZ')+'</small></span></div><div class="bz-comment-text">'+safe(x.text||'')+'</div><div class="bz-comment-tools"><button class="bz-comment-like '+(mine.exists?'liked':'')+'" data-post="'+safe(id)+'" data-comment="'+safe(d.id)+'">'+icon('heart')+' '+likes.size+'</button><button class="bz-comment-reply-open" data-comment="'+safe(d.id)+'" data-name="'+safe(name)+'">'+icon('reply')+' Javob yozish</button></div><div class="bz-comment-replies">'+replyHtml+'</div><div class="bz-reply-slot"></div></article>';
+  }));
+  list.innerHTML=html.join('');
+ }catch(e){list.textContent='Izohlar yuklanmadi: '+(e.code||e.message)}
+ const input=$('bzCommentInput');if(input&&!input.dataset.boundV3){input.dataset.boundV3='1';input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();window.bzSendComment()}})}
+};
+window.bzSendComment=async function(){
+ const input=$('bzCommentInput'),text=input?.value.trim(),id=window.__bzActivePostId;if(!text||!id)return;
+ const btn=$('bzCommentsModal')?.querySelector('.bz-comment-compose button');if(btn){btn.disabled=true;btn.textContent='Yuborilmoqda…'}
+ try{
+  await fs().collection('posts').doc(id).collection('comments').add({uid:me(),name:localStorage.getItem('bruz_profile_name')||'Foydalanuvchi',text:text.slice(0,500),createdAt:Date.now()});
+  input.value='';await window.bzOpenComments(id);
+ }catch(e){toast('Izoh yuborilmadi: '+(e.code||e.message))}
+ finally{if(btn){btn.disabled=false;btn.textContent='Yuborish'}}
+};
+window.bzToggleCommentLike=async function(postId,commentId,button){
+ try{const ref=fs().collection('posts').doc(postId).collection('comments').doc(commentId).collection('likes').doc(me()),d=await ref.get();if(d.exists)await ref.delete();else await ref.set({uid:me(),createdAt:Date.now()});const n=await ref.parent.get();button.classList.toggle('liked',!d.exists);button.innerHTML=icon('heart')+' '+n.size}
+ catch(e){toast('Izoh layki saqlanmadi: '+(e.code||e.message))}
+};
+window.bzReplyComment=async function(postId,commentId,name,article){
+ const slot=article.querySelector('.bz-reply-slot');slot.innerHTML='<div class="bz-reply-compose"><input maxlength="400" placeholder="Javob yozing..."><button type="button">Yuborish</button></div>';
+ const input=slot.querySelector('input'),button=slot.querySelector('button');input.focus();button.onclick=async()=>{
+  const text=input.value.trim();if(!text)return;button.disabled=true;button.textContent='…';
+  try{const meName=localStorage.getItem('bruz_profile_name')||'Foydalanuvchi';await fs().collection('posts').doc(postId).collection('comments').doc(commentId).collection('replies').add({uid:me(),name:meName,text:text.slice(0,400),createdAt:Date.now()});const line=document.createElement('div');line.className='bz-comment-reply';line.textContent=meName+': '+text;article.querySelector('.bz-comment-replies').appendChild(line);slot.innerHTML=''}
+  catch(e){toast('Javob yuborilmadi: '+(e.code||e.message));button.disabled=false;button.textContent='Yuborish'}
+ };
+};
+document.addEventListener('click',e=>{
+ const like=e.target.closest('.bz-comment-like');if(like){e.preventDefault();window.bzToggleCommentLike(like.dataset.post,like.dataset.comment,like);return}
+ const reply=e.target.closest('.bz-comment-reply-open');if(reply){const article=reply.closest('.bz-comment');window.bzReplyComment(window.__bzActivePostId,reply.dataset.comment,reply.dataset.name,article);return}
+ const avatar=e.target.closest('[data-profile]');if(avatar){window.bzOpenPublicProfile(avatar.dataset.profile);return}
+ const small=e.target.closest('.bz-reel-side button:first-child small');if(small){const card=small.closest('.bz-reel'),id=card?.querySelector('video')?.dataset.reel;if(id){e.preventDefault();e.stopPropagation();window.bzShowReelStats(id,'likes')}}
+},true);
+window.bzShowReelStats=async function(id,tab){
+ let modal=document.getElementById('bzStatsModal');if(!modal){modal=document.createElement('div');modal.id='bzStatsModal';modal.className='bz-stats-modal';document.body.appendChild(modal)}
+ modal.classList.add('open');modal.innerHTML='<section class="bz-stats-card"><div class="bz-stats-head"><h3>Reels statistikasi</h3><button class="bz-social-icon-btn" data-close>×</button></div><div class="bz-stats-tabs"><button data-tab="likes">Layklar</button><button data-tab="views">Ko‘rishlar</button></div><div id="bzStatsRows">Yuklanmoqda…</div></section>';
+ modal.querySelector('[data-close]').onclick=()=>modal.remove();modal.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===(tab||'likes'));b.onclick=()=>window.bzShowReelStats(id,b.dataset.tab)});
+ const rows=modal.querySelector('#bzStatsRows');
+ try{
+  const ref=fs().collection('posts').doc(id),[likes,views]=await Promise.all([ref.collection('likes').get(),ref.collection('views').get()]);
+  const docs=tab==='views'?views.docs:likes.docs,users=await Promise.all(docs.map(d=>fs().collection('users').doc(d.data().uid||d.id).get().catch(()=>null)));
+  rows.innerHTML='<div class="bz-hint">'+likes.size+' ta layk · '+views.size+' ta ko‘rish</div>'+docs.map((d,i)=>{const u=users[i]?.exists?users[i].data():{},name=u.username?'@'+u.username.replace(/^@/,''):u.name||'BRUZ foydalanuvchisi',photo=u.photo||u.photoURL||'';return '<div class="bz-stats-user">'+(photo?'<img src="'+safe(photo)+'" alt="">':'<span class="fallback">'+safe(name[0]||'B')+'</span>')+'<span>'+safe(name)+'</span></div>'}).join('')||'<div class="bz-hint">Hozircha ma’lumot yo‘q.</div>';
+ }catch(e){rows.textContent='Statistika olinmadi: '+(e.code||e.message)}
+};
+window.bzOpenPublicProfile=async function(id){
+ if(!id)return;let modal=document.getElementById('bzPublicProfileModal');if(!modal){modal=document.createElement('div');modal.id='bzPublicProfileModal';modal.className='bz-profile-modal';document.body.appendChild(modal)}
+ modal.classList.add('open');modal.innerHTML='<section class="bz-profile-card"><div class="bz-stats-head"><h3>Profil</h3><button class="bz-social-icon-btn" data-close>×</button></div><div class="bz-hint">Profil yuklanmoqda…</div></section>';modal.querySelector('[data-close]').onclick=()=>modal.classList.remove('open');
+ try{
+  const [user,posts,followers,following]=await Promise.all([fs().collection('users').doc(id).get(),fs().collection('posts').where('uid','==',id).limit(60).get(),fs().collection('users').doc(id).collection('followers').get(),fs().collection('users').doc(id).collection('following').get()]);
+  const u=user.exists?user.data():{},name=u.name||u.displayName||'BRUZ foydalanuvchisi',username=u.username?'@'+u.username.replace(/^@/,''):'',photo=u.photo||u.photoURL||'',items=posts.docs.map(d=>({id:d.id,...d.data()}));
+  const card=modal.querySelector('.bz-profile-card');card.innerHTML='<div class="bz-stats-head"><h3>Profil</h3><button class="bz-social-icon-btn" data-close>×</button></div><div class="bz-profile-head">'+(photo?'<img src="'+safe(photo)+'" alt="">':'<span class="fallback">'+safe(name[0]||'B')+'</span>')+'<div><h3>'+safe(name)+'</h3><small>'+safe(username)+'</small></div></div><div class="bz-profile-stats"><span><b>'+items.length+'</b>Postlar</span><span><b>'+followers.size+'</b>Obunachilar</span><span><b>'+following.size+'</b>Obuna</span></div><div class="bz-profile-bio">'+safe(u.bio||'')+'</div><div class="bz-profile-actions">'+(id!==me()?'<button data-follow>Obuna bo‘lish</button>':'')+'</div><div class="bz-profile-grid">'+items.map(x=>'<button data-post="'+safe(x.id)+'"><img src="'+safe(x.mediaUrl||'')+'" alt="" loading="lazy"></button>').join('')+'</div>';
+  card.querySelector('[data-close]').onclick=()=>modal.classList.remove('open');card.querySelector('[data-follow]')?.addEventListener('click',()=>window.bzFollow(id));card.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>window.bzShowPost(b.dataset.post));
+ }catch(e){modal.querySelector('.bz-profile-card').textContent='Profil ochilmadi: '+(e.code||e.message)}
+};
+const oldSettingsOpen=window.settingsOpen;
+if(typeof oldSettingsOpen==='function')window.settingsOpen=function(section){
+ const r=oldSettingsOpen.apply(this,arguments);
+ if(section==='chat')setTimeout(()=>{
+  const c=$('content');if(c&&!c.querySelector('.bz-own-sections-row')){const row=document.createElement('div');row.className='st-group bz-own-sections-row';row.innerHTML='<div class="st-row"><span class="st-ic" style="background:#1685ef">'+icon('folder')+'</span><div class="st-txt"><div class="st-t">O‘z bo‘limingiz</div><div class="st-s">Shaxsiy bo‘limlarni boshqarish</div></div><span class="chev">›</span></div>';row.querySelector('.st-row').onclick=window.bzOpenOwnSections;c.appendChild(row)}
+ },40);
+ return r;
 };
 })();
 </script>
