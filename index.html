@@ -6452,7 +6452,7 @@ const escx=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const profile=()=>({name:localStorage.getItem('bruz_profile_name')||'BRUZ foydalanuvchisi',username:localStorage.getItem('bruz_profile_username')||'',photo:localStorage.getItem('bruz_profile_photo')||''});
 const fmt=n=>Number(n||0).toLocaleString('uz-UZ');let storyCache=[],reelCache=[],activeStory=null,activePost=null,customCats=[],customItems={},activeCustom='',inputCallback=null,previewUrl='';
 try{customCats=JSON.parse(localStorage.getItem('bruz_custom_categories')||'[]');customItems=JSON.parse(localStorage.getItem('bruz_custom_items')||'{}')}catch(e){customCats=[];customItems={}}
-function toast(m){const n=$('bzUpgradeToast');n.textContent=m;n.classList.add('show');clearTimeout(window.__bzToastTimer);window.__bzToastTimer=setTimeout(()=>n.classList.remove('show'),2600)}
+function toast(m){const n=$('bzUpgradeToast');n.textContent=m;n.classList.add('show');clearTimeout(window.__bzToastTimer);window.__bzToastTimer=setTimeout(()=>n.classList.remove('show'),3000)}
 function countDocs(ref,name){return ref.collection(name).get().then(s=>s.size).catch(()=>0)}
 async function counts(ref){const [likes,comments,views]=await Promise.all(['likes','comments','views'].map(n=>countDocs(ref,n)));return{likes,comments,views}}
 async function canSee(x){if(x.uid===uid()||x.audience==='public')return true;if(x.audience!=='followers')return false;try{return(await col('users').doc(uid()).collection('following').doc(x.uid).get()).exists}catch(e){return false}}
@@ -6880,7 +6880,7 @@ document.addEventListener('keydown',event=>{
 /* Social action feedback must stay inside the visible screen */
 #bzUpgradeToast{
   position:fixed!important;left:50%!important;right:auto!important;
-  bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;
   top:auto!important;z-index:22000!important;
   display:block!important;width:max-content;max-width:calc(100vw - 32px);
   box-sizing:border-box;padding:11px 16px;border-radius:14px;
@@ -6888,7 +6888,7 @@ document.addEventListener('keydown',event=>{
   font:600 14px/1.4 system-ui,sans-serif;text-align:center;
   overflow-wrap:anywhere;box-shadow:0 8px 28px rgba(0,0,0,.28);
   opacity:0;visibility:hidden;pointer-events:none;
-  transform:translate(-50%,10px);transition:opacity .18s,transform .18s,visibility .18s;
+  transform:translate(-50%,10px);transition:opacity .25s ease,transform .25s ease,visibility .25s ease;
 }
 #bzUpgradeToast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 </style>
