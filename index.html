@@ -4186,6 +4186,10 @@ window.alert = function (msg) {
       group(
         '<div class="st-row"><div class="st-txt"><div class="st-t">Xabar shrifti</div><div class="st-s">Chatdagi matn o‘lchami</div></div></div>' +
         '<div class="st-seg">' + sizeBtns + '</div>'
+      ) +
+      group(
+        row({title:'Akkauntni almashtirish',sub:'Boshqa Google, GitHub yoki email akkaunt bilan kirish',click:'bzOpenAccounts()'}) +
+        row({title:'O‘z bo‘limingiz',sub:'Shaxsiy bo‘limlar va ularning elementlarini boshqarish',click:'bzOpenOwnSections()'})
       );
   };
 
@@ -6643,7 +6647,7 @@ window.bzRemoveCategory=function(n){if(!confirm('“'+n+'” bo‘limi va ichida
 window.bzAddCustomItem=function(n){inputModal(n+' · yangi element nomi','',title=>{if(!title)return toast('Nom kiriting');customItems[n]=customItems[n]||[];customItems[n].push({id:'c'+Date.now(),title:title.slice(0,60),desc:'',created:Date.now()});saveCats();window.render()})};
 window.bzEditCustomItem=function(n,id){const x=(customItems[n]||[]).find(v=>v.id===id);if(!x)return;inputModal('Element nomini tahrirlash',x.title,v=>{if(!v)return;x.title=v.slice(0,60);saveCats();window.render()})};
 window.bzDeleteCustomItem=function(n,id){if(!confirm('Bu element o‘chirilsinmi?'))return;customItems[n]=(customItems[n]||[]).filter(x=>x.id!==id);saveCats();window.render()};
-const oldSettings=window.renderSettings;window.renderSettings=function(){oldSettings();const area=$('content');if(!area)return;area.insertAdjacentHTML('beforeend',`<div class="section">O‘Z BO‘LIMLARINGIZ</div><div class="setrow"><div>Shaxsiy bo‘limlar<small>Guruhlar, kanallar va kontaktlar yonida ko‘rinadi</small></div><button onclick="bzAddCategory()">＋ Qo‘shish</button></div><div id="bzCategorySettings">${customCats.map(n=>`<div class="setrow"><div>${escx(n)}<small>${(customItems[n]||[]).length} ta element</small></div><button onclick="bzRemoveCategory('${escx(n)}')">O‘chirish</button></div>`).join('')}</div>`)};
+const oldSettings=window.renderSettings;window.renderSettings=function(){oldSettings()};
 function renderTabs(){const host=$('tabs');if(!host)return;const base=[['groups','GURUHLAR'],['channels','KANALLAR'],['friends','KONTAKTLAR'],['all','HAMMASI']];host.innerHTML=base.map(([k,v])=>`<button class="${currentSub===k?'active':''}" onclick="sub('${k}',this)">${v}</button>`).join('')+customCats.map(n=>`<button class="${activeCustom===n?'active':''}" onclick="bzOpenCustomTab('${escx(n)}',this)">${escx(n)}</button>`).join('')}
 window.bzOpenCustomTab=function(n,b){activeCustom=n;currentSub='custom';document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b?.classList.add('active');window.render()};const baseSub=window.sub;window.sub=function(s,b){activeCustom='';baseSub(s,b)};
 function renderCustom(){const a=$('content'),items=customItems[activeCustom]||[];renderTabs();a.innerHTML=`<div class="bz-custom-head"><b>${escx(activeCustom)}</b><button onclick="bzAddCustomItem('${escx(activeCustom)}')">＋ Qo‘shish</button></div>`+(items.length?items.map(x=>`<div class="row bz-custom-row" data-custom="${escx(activeCustom)}" data-id="${escx(x.id)}"><div class="avatar">${escx((x.title||'?')[0].toUpperCase())}</div><div class="info"><div class="title">${escx(x.title)}</div><div class="sub">${escx(x.desc||'')}</div></div><button onclick="bzEditCustomItem('${escx(activeCustom)}','${escx(x.id)}')">Tahrirlash</button><button onclick="bzDeleteCustomItem('${escx(activeCustom)}','${escx(x.id)}')">×</button></div>`).join(''):'<div class="empty"><strong>Hozircha bo‘sh</strong>Bu bo‘limga o‘zingiz element qo‘shing.</div>')}
@@ -7552,10 +7556,22 @@ window.bzDownloadVideo=async function(id){
 .bz-stats-tabs button.active{background:var(--bz-ig-blue);color:white}
 .bz-stats-user{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--border)}
 .bz-stats-user img,.bz-stats-user .fallback{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--light);display:grid;place-items:center}
-.bz-header-account{border:0;background:transparent;color:var(--sub);font-size:11px;font-weight:650;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 7px;border-radius:9px}
+.bz-header-account{border:0;background:transparent;color:var(--sub);font-size:11px;font-weight:650;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 7px;border-radius:9px}.bz-header-account{display:none!important}
 .bz-header-account:active{background:var(--light)}
 .bz-social-icon-btn{width:42px;height:42px;min-width:42px;display:inline-grid;place-items:center;border:0;border-radius:14px;background:var(--light);color:var(--text)}
 .bz-feature-icon{width:21px;height:21px;display:inline-block;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* BRUZ final layout polish */
+.bz-reel-caption{left:8px!important;right:74px!important}
+.bz-reel-author{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important}
+.bz-reel-author>b{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;flex:1!important}
+.bz-reel-author .bz-reel-avatar-hit,.bz-reel-author .bz-reel-avatar{flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important}
+.bz-reel-author>button:not(.bz-reel-avatar-hit){flex:0 0 auto!important;min-height:32px!important;padding:6px 10px!important;font-size:12px!important}
+.bz-social-icon-btn{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;box-sizing:border-box!important}
+.st-group .st-row,.settings .setrow{min-height:58px;box-sizing:border-box}
+.st-group .st-ic{width:40px;height:40px;min-width:40px;display:grid;place-items:center;border-radius:13px}
+.st-seg{display:flex;gap:6px;align-items:center}
+.st-seg button{flex:1;min-height:40px;min-width:0}
 </style>
 <script id="bruz-social-account-comments-v3-js">
 (function(){
@@ -7584,7 +7600,7 @@ window.addEventListener('load',addHeaderAccount);
 const headerObserver=new MutationObserver(addHeaderAccount);headerObserver.observe(document.documentElement,{childList:true,subtree:true});
 window.bzOpenOwnSections=function(){
  const b=document.querySelectorAll('.bottom button')[2];if(typeof nav==='function'&&b)nav('settings',b);
- setTimeout(()=>{const e=document.getElementById('bzCategorySettings')||[...document.querySelectorAll('.section')].find(x=>x.textContent.includes('O‘Z BO‘LIMLARINGIZ'));e?.scrollIntoView({behavior:'smooth',block:'center'})},250);
+ setTimeout(()=>{if(typeof window.settingsOpen==='function')window.settingsOpen('chat');setTimeout(()=>document.querySelector('.st-group:last-of-type')?.scrollIntoView({behavior:'smooth',block:'center'}),100)},100);
 };
 window.__bzActivePostId='';
 window.bzOpenComments=async function(id){
@@ -7653,13 +7669,7 @@ window.bzOpenPublicProfile=async function(id){
  }catch(e){modal.querySelector('.bz-profile-card').textContent='Profil ochilmadi: '+(e.code||e.message)}
 };
 const oldSettingsOpen=window.settingsOpen;
-if(typeof oldSettingsOpen==='function')window.settingsOpen=function(section){
- const r=oldSettingsOpen.apply(this,arguments);
- if(section==='chat')setTimeout(()=>{
-  const c=$('content');if(c&&!c.querySelector('.bz-own-sections-row')){const row=document.createElement('div');row.className='st-group bz-own-sections-row';row.innerHTML='<div class="st-row"><span class="st-ic" style="background:#1685ef">'+icon('folder')+'</span><div class="st-txt"><div class="st-t">O‘z bo‘limingiz</div><div class="st-s">Shaxsiy bo‘limlarni boshqarish</div></div><span class="chev">›</span></div>';row.querySelector('.st-row').onclick=window.bzOpenOwnSections;c.appendChild(row)}
- },40);
- return r;
-};
+if(typeof oldSettingsOpen==='function')window.settingsOpen=function(section){return oldSettingsOpen.apply(this,arguments)};
 })();
 </script>
 
