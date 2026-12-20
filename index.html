@@ -6594,7 +6594,7 @@ window.bzPublishMedia=async function(){
       quality,mediaWidth:check.width||null,mediaHeight:check.height||null,
       mediaDuration:check.duration||null
     };
-    if(type==='story')data.expiresAt=now+86400000;
+    if(type==='story'){data.expiresAt=now+86400000;data.storyStickers=Array.isArray(window.__bzStoryStickers)?window.__bzStoryStickers.slice(0,12):[];}
     await col(type==='story'?'stories':'posts').add(data);
     window.bzSetUploadProgress(100,'Joylandi');
     window.bzCloseComposer();
@@ -7006,3 +7006,85 @@ const observer=new MutationObserver(()=>{document.querySelectorAll('.bz-reel').f
 observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+
+
+<style id="bruz-story-sticker-experience-v1">
+#bzStoryCommentBar[hidden]{display:none!important}
+#bzStoryCommentBar{z-index:16010;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+#bzStickerTray{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;margin:8px 0;scrollbar-width:none}
+#bzStickerTray button{flex:0 0 auto;border:1px solid var(--border);border-radius:14px;background:var(--light);padding:8px 11px;font-size:22px}
+#bzStickerTray button.active{outline:2px solid var(--bz-ig-blue)}
+.bz-story-sticker-layer{position:absolute;inset:12% 6% 18%;pointer-events:none;z-index:3;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:12px}
+.bz-story-sticker{font-size:clamp(34px,9vw,58px);line-height:1.2;filter:drop-shadow(0 3px 7px #0008);pointer-events:auto;user-select:none}
+#bzStoryViewer .bz-story-sticker-layer{inset:16% 6% 24%}
+.bz-story-sticker-hint{font-size:12px;color:var(--sub);margin:0 2px 6px}
+</style>
+<script id="bruz-story-sticker-experience-v1-js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const stickers=['❤️','😂','🔥','👏','😍','🎉','⭐','💯','🥳','✨','🌈','💬'];
+window.__bzStoryStickers=[];
+function paint(){
+ const pick=$('bzMediaPick');if(!pick)return;
+ let layer=pick.querySelector('.bz-story-sticker-layer');
+ if(!layer){layer=document.createElement('div');layer.className='bz-story-sticker-layer';pick.appendChild(layer)}
+ layer.innerHTML=window.__bzStoryStickers.map((v,i)=>'<span class="bz-story-sticker" role="button" tabindex="0" data-sticker-index="'+i+'">'+v+'</span>').join('');
+ layer.querySelectorAll('[data-sticker-index]').forEach(n=>{
+  const remove=()=>{window.__bzStoryStickers.splice(Number(n.dataset.stickerIndex),1);paint()};
+  n.addEventListener('click',remove);
+  n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();remove()}});
+ });
+}
+function addTray(){
+ const pick=$('bzMediaPick');if(!pick||$('bzStickerTray'))return;
+ const box=document.createElement('div');box.id='bzStickerTray';
+ const hint=document.createElement('div');hint.className='bz-story-sticker-hint';hint.textContent='Story stikerlari · Stikerni olib tashlash uchun ustiga bosing.';box.appendChild(hint);
+ stickers.forEach(st=>{
+  const b=document.createElement('button');b.type='button';b.textContent=st;
+  b.addEventListener('click',()=>{
+   if(window.__bzSocialType!=='story')return;
+   if(window.__bzStoryStickers.length>=12){if(typeof toast==='function')toast('Ko‘pi bilan 12 ta stiker');return}
+   window.__bzStoryStickers.push(st);paint();
+  });
+  box.appendChild(b);
+ });
+ pick.insertAdjacentElement('afterend',box);
+}
+const open=window.bzOpenComposer;
+if(typeof open==='function')window.bzOpenComposer=function(type){
+ window.__bzStoryStickers=[];
+ const old=$('bzStickerTray');if(old)old.remove();
+ const r=open.apply(this,arguments);
+ setTimeout(()=>{addTray();paint()},50);
+ return r;
+};
+const file=$('bzMediaFile');if(file)file.addEventListener('change',()=>setTimeout(paint,50));
+const view=window.bzViewStory;
+if(typeof view==='function')window.bzViewStory=async function(id){
+ const r=await view.apply(this,arguments);
+ const story=window.__bzActiveStory,host=$('bzStoryMedia');
+ if(host&&story&&Array.isArray(story.storyStickers)&&story.storyStickers.length){
+  const layer=document.createElement('div');layer.className='bz-story-sticker-layer';
+  layer.innerHTML=story.storyStickers.slice(0,12).map(v=>'<span class="bz-story-sticker">'+String(v).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</span>').join('');
+  host.appendChild(layer);
+ }
+ const bar=$('bzStoryCommentBar');
+ if(bar)bar.hidden=!(story&&story.uid!==firebase.auth().currentUser?.uid);
+ return r;
+};
+const close=window.bzCloseStory;
+if(typeof close==='function')window.bzCloseStory=function(){
+ const r=close.apply(this,arguments),bar=$('bzStoryCommentBar');
+ if(bar)bar.hidden=true;
+ const input=$('bzStoryCommentInput');if(input)input.value='';
+ return r;
+};
+const observer=new MutationObserver(()=>{
+ const bar=$('bzStoryCommentBar'),viewer=$('bzStoryViewer');
+ if(bar&&(!viewer||!viewer.classList.contains('open')))bar.hidden=true;
+});
+observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+})();
+</script>
+
