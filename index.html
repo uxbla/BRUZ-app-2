@@ -6871,5 +6871,26 @@ document.addEventListener('keydown',event=>{
 </script>
 
 <style id="bruz-contact-chat-header-fix">#chatScreen{z-index:130!important}</style>
+<style id="bruz-mobile-toast-layout-fix">
+/* Mobile portrait: app full width, not a narrow desktop card */
+@media (orientation:portrait) and (min-width:600px){
+  .app{width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important}
+  .app>.header{border-radius:0!important}
+}
+/* Social action feedback must stay inside the visible screen */
+#bzUpgradeToast{
+  position:fixed!important;left:50%!important;right:auto!important;
+  bottom:calc(82px + env(safe-area-inset-bottom,0px))!important;
+  top:auto!important;z-index:22000!important;
+  display:block!important;width:max-content;max-width:calc(100vw - 32px);
+  box-sizing:border-box;padding:11px 16px;border-radius:14px;
+  background:rgba(28,30,35,.96);color:#fff;
+  font:600 14px/1.4 system-ui,sans-serif;text-align:center;
+  overflow-wrap:anywhere;box-shadow:0 8px 28px rgba(0,0,0,.28);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate(-50%,10px);transition:opacity .18s,transform .18s,visibility .18s;
+}
+#bzUpgradeToast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+</style>
 </body>
 </html>
