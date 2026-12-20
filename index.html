@@ -7307,7 +7307,7 @@ window.bzViewStory=async function(id){
  const x=window.__bzActiveStory;if(!x)return;
  const host=$('bzStoryActions'),bar=$('bzStoryCommentBar'),tray=$('bzStoryStickerBar');
  if(x.uid!==me()){
-  host.innerHTML='<button type="button" class="bz-story-comment-open" onclick="bzStoryCommentFocus()">Izoh</button><button type="button" class="bz-story-like" aria-label="Layk" onclick="bzStoryLike(\\''+safe(id)+'\\')">'+window.bzIcon('heart')+'</button>';
+  host.innerHTML='<button type="button" class="bz-story-comment-open" onclick="bzStoryCommentFocus()">Izoh</button><button type="button" class="bz-story-like" aria-label="Layk" onclick="bzStoryLike(\''+safe(id)+'\')">'+window.bzIcon('heart')+'</button>';
   if(bar)bar.hidden=true;if(tray)tray.hidden=true;
   try{const d=await fs().collection('stories').doc(id).collection('likes').doc(me()).get();const b=host.querySelector('.bz-story-like');if(b&&d.exists){b.classList.add('active');b.innerHTML=window.bzIcon('heart','',true)}}catch(_){}
  }else{
