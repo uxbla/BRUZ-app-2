@@ -7372,13 +7372,13 @@ function closeMenus(){document.querySelectorAll('.bz-reel-more-menu').forEach(x=
 window.bzOpenReelMenu=function(id,button){
  closeMenus();const card=button.closest('.bz-reel');if(!card)return;
  const menu=document.createElement('div');menu.className='bz-reel-more-menu';
- menu.innerHTML='<button type="button" data-act="download">↓ <span>Videoni yuklab olish</span></button><button type="button" data-act="copy">↗ <span>Havolani nusxalash</span></button><button type="button" data-act="save">▣ <span>Saqlangan xabarlarga</span></button><button type="button" data-act="report">⚑ <span>Shikoyat qilish</span></button>';
+ menu.innerHTML='<button type="button" data-act="download">↓ <span>Videoni yuklab olish</span></button><button type="button" data-act="copy">↗ <span>Havolani nusxalash</span></button><button type="button" data-act="share">➤ <span>Ulashish</span></button><button type="button" data-act="report">⚑ <span>Shikoyat qilish</span></button>';
  card.appendChild(menu);
  menu.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
   const act=b.dataset.act;closeMenus();
   if(act==='download')return window.bzDownloadVideo(id);
-  if(act==='save')return window.bzSavePost(id);
+  if(act==='share')return window.bzShare(id);
   if(act==='copy'){const u=location.origin+location.pathname+'?post='+encodeURIComponent(id);try{await navigator.clipboard.writeText(u);notify('Havola nusxalandi')}catch(_){notify(u)}}
   if(act==='report')notify('Shikoyat yuborish hozircha mavjud emas');
  });
@@ -7399,7 +7399,8 @@ function bindVideoGestures(){
   if(v.dataset.bzGestureBound)return;v.dataset.bzGestureBound='1';
   let timer=null,held=false,down=false,suppress=false;
   const clear=()=>{if(timer){clearTimeout(timer);timer=null}};
-  v.addEventListener('pointerdown',e=>{if(e.target!==v)return;down=true;held=false;suppress=false;timer=setTimeout(()=>{if(!down)return;held=true;suppress=true;v.pause()},2000)});
+  v.style.touchAction='pan-y';
+  v.addEventListener('pointerdown',e=>{if(e.target!==v)return;down=true;held=false;suppress=false;try{v.setPointerCapture(e.pointerId)}catch(_){}timer=setTimeout(()=>{if(!down)return;held=true;suppress=true;v.pause()},2000)});
   const release=()=>{if(!down)return;down=false;clear();if(held){held=false;v.play().catch(()=>{});return}if(suppress){suppress=false;return}if(v.paused)v.play().catch(()=>{});else v.pause()};
   v.addEventListener('pointerup',release);
   v.addEventListener('pointercancel',()=>{down=false;clear();if(held){held=false;v.play().catch(()=>{})}});
@@ -7417,8 +7418,12 @@ function burst(sticker){
 async function sendStickerDM(sticker){
  const story=window.__bzActiveStory;if(!story||!story.uid)throw new Error('Story topilmadi');
  const phone=myPhone();if(!phone)throw new Error('Akkaunt aniqlanmadi');
- const target=normalizePhone(story.uid),room=[phone,target].sort().join('_');
- await dbx().collection('chats').doc(room).collection('messages').add({from:phone,text:sticker,time:stamp(),sticker:false,ts:Date.now()});
+ const userDoc=await dbx().collection('users').doc(story.uid).get();
+ const targetData=userDoc.exists?userDoc.data():{};
+ const target=normalizePhone(targetData.phone||story.phone||'');
+ if(!target)throw new Error('Bu foydalanuvchining chat raqami topilmadi');
+ const room=[phone,target].sort().join('_');
+ await dbx().collection('chats').doc(room).collection('messages').add({from:phone,text:sticker,time:stamp(),sticker:false,reactionSticker:true,ts:Date.now()});
  burst(sticker);notify('Stiker shaxsiy xabarga yuborildi');
 }
 function refreshStickerTray(){
@@ -7451,6 +7456,40 @@ window.bzCloseStory=function(){
  if($('bzStoryCommentBar'))$('bzStoryCommentBar').hidden=true;
  if($('bzStoryStickerBar'))$('bzStoryStickerBar').hidden=true;
  return r;
+};
+})();
+</script>
+
+
+
+<style id="bruz-reels-final-touch-v2">
+.bz-reel-author{gap:2mm!important}
+#bzStoryCommentBar{left:0!important;right:0!important;width:100%!important;box-sizing:border-box;padding:0 12px!important}
+#bzStoryCommentBar input{min-width:0;flex:1}
+#bzStoryStickerBar{left:0!important;right:0!important;width:100%!important;box-sizing:border-box;border-radius:0!important;justify-content:space-evenly!important;bottom:calc(128px + env(safe-area-inset-bottom,0px))!important}
+.bz-reel-side .bz-reel-more{font-size:24px!important;min-height:34px}
+.bz-reel-more-menu{z-index:30}
+.bz-reel video{touch-action:pan-y}
+</style>
+<script id="bruz-reels-final-touch-v2-js">
+(function(){
+'use strict';
+const notify=t=>{if(typeof toast==='function')toast(t)};
+const db=()=>firebase.firestore();
+window.bzDownloadVideo=async function(id){
+ let url='';
+ try{const snap=await db().collection('posts').doc(id).get();if(snap.exists)url=snap.data().mediaUrl||''}catch(e){notify('Video olinmadi: '+(e.code||e.message));return}
+ if(!url){notify('Video manzili topilmadi');return}
+ try{
+  const response=await fetch(url,{mode:'cors'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const blob=await response.blob(),objectUrl=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=objectUrl;a.download='BRUZ-Reel-'+id+'.mp4';a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);notify('Video yuklab olinmoqda');
+ }catch(e){
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.download='BRUZ-Reel-'+id+'.mp4';document.body.appendChild(a);a.click();a.remove();
+  notify('Brauzer video manzilini ochdi. Yuklashni brauzer menyusidan tanlang.');
+ }
 };
 })();
 </script>
