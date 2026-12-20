@@ -7388,7 +7388,7 @@ function installMore(){
   const side=card.querySelector('.bz-reel-side'),id=card.querySelector('video')?.dataset.reel;
   if(!side||!id||side.querySelector('.bz-reel-more'))return;
   const old=side.querySelector('.bz-download-video');if(old)old.remove();
-  const b=document.createElement('button');b.type='button';b.className='bz-reel-more';b.setAttribute('aria-label','Qo‘shimcha amallar');b.innerHTML=window.bzIcon?window.bzIcon('more'):'⋯';
+  const b=document.createElement('button');b.type='button';b.className='bz-reel-more';b.setAttribute('aria-label','Qo‘shimcha amallar');b.innerHTML=window.bzIcon?window.bzIcon('more'):'⋯';b.dataset.bzIconReady='1';
   b.onclick=()=>window.bzOpenReelMenu(id,b);side.appendChild(b);
  });
 }
