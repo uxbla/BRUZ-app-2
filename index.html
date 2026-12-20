@@ -2082,7 +2082,7 @@ function renderMessages(msgs){
  let entTitle=(ent&&(ent.title||ent.name))||'?';
  box.innerHTML=msgs.map(m=>{
   let mine=(m.from===currentChat.myPhone);
-  if(m.text&&m.text.indexOf('BRUZ_VIDEO::')===0){const p=m.text.split('::'),u=p[1]||'',cap=p.slice(2).join('::');return \`<div class="msg-row mine"><div class="bubble bubble-mine bz-saved-video-bubble"><video controls playsinline preload="metadata" src="\${esc(u)}"></video><div>\${esc(cap||'Saqlangan video')}</div><span class="m-time">\${esc(m.time)}</span></div></div>\`;}
+  if(m.text&&m.text.indexOf('BRUZ_VIDEO::')===0){const p=m.text.split('::'),u=p[1]||'',cap=p.slice(2).join('::');return `<div class="msg-row mine"><div class="bubble bubble-mine bz-saved-video-bubble"><video controls playsinline preload="metadata" src="${esc(u)}"></video><div>${esc(cap||'Saqlangan video')}</div><span class="m-time">${esc(m.time)}</span></div></div>`;}
   if(m.audio){
    let avA=ent&&ent.image?`<img class="m-avatar" src="${esc(ent.image)}" alt="">`:`<div class="m-avatar">${esc((entTitle[0]||'?').toUpperCase())}</div>`;
    return mine?`<div class="msg-row mine"><div class="bubble bubble-mine voice-b" data-a="${esc(m.audio)}">${bzVoiceInner(m)}<span class="m-time">${esc(m.time)}</span></div></div>`:`<div class="msg-row"><div>${avA}</div><div class="bubble bubble-other voice-b" data-a="${esc(m.audio)}">${bzVoiceInner(m)}<span class="m-time">${esc(m.time)}</span></div></div>`;
