@@ -6912,15 +6912,16 @@ document.addEventListener('keydown',event=>{
 (function(){
  const search=document.querySelector('.app>.search');
  const tabs=document.querySelector('.app>#tabs');
+ let activeSection='chats';
  function syncSearch(){
-   const n=window.currentNav;
+   const n=activeSection;
    const show=n==='chats'||n==='contacts'||!n;
    if(search)search.classList.toggle('bz-search-hidden',!show);
    if(tabs)tabs.classList.toggle('bz-tabs-hidden',n!=='chats');
  }
  const oldNav=window.nav;
  if(typeof oldNav==='function'){
-   window.nav=function(n,b){const r=oldNav.apply(this,arguments);syncSearch();return r};
+   window.nav=function(n,b){activeSection=n;const r=oldNav.apply(this,arguments);syncSearch();return r};
  }
  document.addEventListener('DOMContentLoaded',syncSearch);
  window.addEventListener('load',syncSearch);
