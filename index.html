@@ -2082,6 +2082,7 @@ function renderMessages(msgs){
  let entTitle=(ent&&(ent.title||ent.name))||'?';
  box.innerHTML=msgs.map(m=>{
   let mine=(m.from===currentChat.myPhone);
+  if(m.text&&m.text.indexOf('BRUZ_VIDEO::')===0){const p=m.text.split('::'),u=p[1]||'',cap=p.slice(2).join('::');return \`<div class="msg-row mine"><div class="bubble bubble-mine bz-saved-video-bubble"><video controls playsinline preload="metadata" src="\${esc(u)}"></video><div>\${esc(cap||'Saqlangan video')}</div><span class="m-time">\${esc(m.time)}</span></div></div>\`;}
   if(m.audio){
    let avA=ent&&ent.image?`<img class="m-avatar" src="${esc(ent.image)}" alt="">`:`<div class="m-avatar">${esc((entTitle[0]||'?').toUpperCase())}</div>`;
    return mine?`<div class="msg-row mine"><div class="bubble bubble-mine voice-b" data-a="${esc(m.audio)}">${bzVoiceInner(m)}<span class="m-time">${esc(m.time)}</span></div></div>`:`<div class="msg-row"><div>${avA}</div><div class="bubble bubble-other voice-b" data-a="${esc(m.audio)}">${bzVoiceInner(m)}<span class="m-time">${esc(m.time)}</span></div></div>`;
@@ -7326,6 +7327,131 @@ document.addEventListener('click',e=>{
  const like=e.target.closest('.bz-reel-side button');
  if(like&&like.closest('.bz-reel')){const b=like;setTimeout(()=>{if(b.classList.contains('bz-liked'))b.classList.add('bz-liked')},20)}
 });
+})();
+</script>
+
+
+
+<style id="bruz-reels-gesture-save-menu-v1">
+.bz-reel-author{gap:2mm!important}
+#bzStoryCommentBar{left:0!important;right:0!important;width:100%!important;box-sizing:border-box;padding:0 10px}
+#bzStoryCommentBar input{min-width:0;flex:1}
+#bzStoryStickerBar{left:0!important;right:0!important;bottom:calc(130px + env(safe-area-inset-bottom,0px))!important;width:100%;box-sizing:border-box;border-radius:0!important;justify-content:space-evenly!important}
+.bz-reel-side .bz-reel-more{font-size:24px!important;min-height:34px}
+.bz-reel-more-menu{position:absolute;right:10px;bottom:90px;z-index:12;width:220px;padding:7px;border:1px solid #ffffff30;border-radius:18px;background:#15171df2;color:#fff;box-shadow:0 12px 35px #0007;backdrop-filter:blur(18px)}
+.bz-reel-more-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 11px;border:0;border-radius:12px;background:transparent;color:#fff;text-align:left;font-size:14px}
+.bz-reel-more-menu button:active{background:#ffffff20}
+.bz-saved-video-bubble{max-width:min(78vw,340px);overflow:hidden}
+.bz-saved-video-bubble video{display:block;width:100%;max-height:300px;border-radius:12px;background:#000}
+.bz-story-sticker-burst{position:absolute;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none;font-size:clamp(100px,34vw,220px);animation:bzStickerBurst 2.5s ease-out forwards;filter:drop-shadow(0 8px 18px #0008)}
+@keyframes bzStickerBurst{0%{opacity:0;transform:scale(.2) rotate(-18deg)}12%{opacity:1;transform:scale(1.08) rotate(5deg)}25%{transform:scale(1) rotate(0)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.7) translateY(-18px)}}
+</style>
+<script id="bruz-reels-gesture-save-menu-v1">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const notify=t=>{if(typeof toast==='function')toast(t)};
+const dbx=()=>firebase.firestore();
+const myPhone=()=>normalizePhone(localStorage.getItem('bruz_profile_phone')||'');
+const stamp=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.bzSavePost=async function(id){
+ try{
+  const d=await dbx().collection('posts').doc(id).get();
+  if(!d.exists)throw new Error('Video topilmadi');
+  const x=d.data();if(x.mediaType!=='video'||!x.mediaUrl)throw new Error('Video manzili topilmadi');
+  const phone=myPhone();if(!phone)throw new Error('Akkaunt aniqlanmadi');
+  await dbx().collection('chats').doc('ent_saved_'+phone).collection('messages').add({
+   from:phone,text:'BRUZ_VIDEO::'+x.mediaUrl+'::'+(x.caption||'Saqlangan BRUZ videosi'),
+   time:stamp(),sticker:false,ts:Date.now()
+  });
+  notify('Video Saqlangan xabarlarga qo‘shildi');
+ }catch(e){notify('Saqlanmadi: '+(e.code||e.message))}
+};
+function closeMenus(){document.querySelectorAll('.bz-reel-more-menu').forEach(x=>x.remove())}
+window.bzOpenReelMenu=function(id,button){
+ closeMenus();const card=button.closest('.bz-reel');if(!card)return;
+ const menu=document.createElement('div');menu.className='bz-reel-more-menu';
+ menu.innerHTML='<button type="button" data-act="download">↓ <span>Videoni yuklab olish</span></button><button type="button" data-act="copy">↗ <span>Havolani nusxalash</span></button><button type="button" data-act="save">▣ <span>Saqlangan xabarlarga</span></button><button type="button" data-act="report">⚑ <span>Shikoyat qilish</span></button>';
+ card.appendChild(menu);
+ menu.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const act=b.dataset.act;closeMenus();
+  if(act==='download')return window.bzDownloadVideo(id);
+  if(act==='save')return window.bzSavePost(id);
+  if(act==='copy'){const u=location.origin+location.pathname+'?post='+encodeURIComponent(id);try{await navigator.clipboard.writeText(u);notify('Havola nusxalandi')}catch(_){notify(u)}}
+  if(act==='report')notify('Shikoyat yuborish hozircha mavjud emas');
+ });
+};
+function installMore(){
+ document.querySelectorAll('.bz-reel').forEach(card=>{
+  const side=card.querySelector('.bz-reel-side'),id=card.querySelector('video')?.dataset.reel;
+  if(!side||!id||side.querySelector('.bz-reel-more'))return;
+  const old=side.querySelector('.bz-download-video');if(old)old.remove();
+  const b=document.createElement('button');b.type='button';b.className='bz-reel-more';b.setAttribute('aria-label','Qo‘shimcha amallar');b.innerHTML=window.bzIcon?window.bzIcon('more'):'⋯';
+  b.onclick=()=>window.bzOpenReelMenu(id,b);side.appendChild(b);
+ });
+}
+const observer=new MutationObserver(installMore);observer.observe(document.documentElement,{childList:true,subtree:true});installMore();
+document.addEventListener('click',e=>{if(!e.target.closest('.bz-reel-more-menu')&&!e.target.closest('.bz-reel-more'))closeMenus()});
+function bindVideoGestures(){
+ document.querySelectorAll('.bz-reel video').forEach(v=>{
+  if(v.dataset.bzGestureBound)return;v.dataset.bzGestureBound='1';
+  let timer=null,held=false,down=false,suppress=false;
+  const clear=()=>{if(timer){clearTimeout(timer);timer=null}};
+  v.addEventListener('pointerdown',e=>{if(e.target!==v)return;down=true;held=false;suppress=false;timer=setTimeout(()=>{if(!down)return;held=true;suppress=true;v.pause()},2000)});
+  const release=()=>{if(!down)return;down=false;clear();if(held){held=false;v.play().catch(()=>{});return}if(suppress){suppress=false;return}if(v.paused)v.play().catch(()=>{});else v.pause()};
+  v.addEventListener('pointerup',release);
+  v.addEventListener('pointercancel',()=>{down=false;clear();if(held){held=false;v.play().catch(()=>{})}});
+  v.addEventListener('contextmenu',e=>e.preventDefault());
+ });
+}
+const gestureObserver=new MutationObserver(bindVideoGestures);gestureObserver.observe(document.documentElement,{childList:true,subtree:true});bindVideoGestures();
+const stickerSet=['❤️','😂','🔥','👏','😍','🎉'];
+function burst(sticker){
+ const host=$('bzStoryMedia');if(!host)return;
+ host.querySelectorAll('.bz-story-sticker-burst').forEach(x=>x.remove());
+ const node=document.createElement('div');node.className='bz-story-sticker-burst';node.textContent=sticker;host.appendChild(node);
+ setTimeout(()=>node.remove(),2600);
+}
+async function sendStickerDM(sticker){
+ const story=window.__bzActiveStory;if(!story||!story.uid)throw new Error('Story topilmadi');
+ const phone=myPhone();if(!phone)throw new Error('Akkaunt aniqlanmadi');
+ const target=normalizePhone(story.uid),room=[phone,target].sort().join('_');
+ await dbx().collection('chats').doc(room).collection('messages').add({from:phone,text:sticker,time:stamp(),sticker:false,ts:Date.now()});
+ burst(sticker);notify('Stiker shaxsiy xabarga yuborildi');
+}
+function refreshStickerTray(){
+ const tray=$('bzStoryStickerBar');if(!tray)return;
+ tray.innerHTML=stickerSet.map(st=>'<button type="button" data-send-story-sticker="'+st+'" aria-label="'+st+'">'+st+'</button>').join('');
+ tray.querySelectorAll('[data-send-story-sticker]').forEach(b=>b.addEventListener('click',async()=>{
+  const st=b.dataset.sendStorySticker;b.disabled=true;
+  try{await sendStickerDM(st)}catch(e){notify('Stiker yuborilmadi: '+(e.code||e.message))}
+  finally{b.disabled=false}
+ }));
+}
+window.bzStoryCommentFocus=function(){
+ const bar=$('bzStoryCommentBar'),tray=$('bzStoryStickerBar');
+ if(bar)bar.hidden=false;if(tray)tray.hidden=false;refreshStickerTray();$('bzStoryCommentInput')?.focus();
+};
+const oldStoryView=window.bzViewStory;
+window.bzViewStory=async function(id){
+ const r=await oldStoryView.call(this,id),story=window.__bzActiveStory;
+ if(story&&story.uid!==firebase.auth().currentUser?.uid){
+  const actions=$('bzStoryActions');
+  if(actions)actions.innerHTML='<button type="button" class="bz-story-comment-open" onclick="bzStoryCommentFocus()">Izoh</button><button type="button" class="bz-story-like" aria-label="Layk" onclick="bzStoryLike(\''+safe(id)+'\')">'+(window.bzIcon?window.bzIcon('heart'):'♡')+'</button>';
+  if($('bzStoryCommentBar'))$('bzStoryCommentBar').hidden=true;
+  if($('bzStoryStickerBar'))$('bzStoryStickerBar').hidden=true;
+ }
+ refreshStickerTray();return r;
+};
+const oldStoryClose=window.bzCloseStory;
+window.bzCloseStory=function(){
+ const r=oldStoryClose.call(this);
+ if($('bzStoryCommentBar'))$('bzStoryCommentBar').hidden=true;
+ if($('bzStoryStickerBar'))$('bzStoryStickerBar').hidden=true;
+ return r;
+};
 })();
 </script>
 
