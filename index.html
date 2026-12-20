@@ -6970,3 +6970,39 @@ document.addEventListener('keydown',event=>{
  window.addEventListener('load',fixBottomLabels,{once:true});
 })();
 </script>
+
+
+
+<style id="bruz-social-fixes-20261221">
+.bz-reel-caption .bz-reel-author{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.bz-reel-caption .bz-reel-author button{margin:0;padding:5px 11px;border-radius:999px}
+.bz-reel-caption .bz-reel-author b{overflow-wrap:anywhere}
+.bz-story-comment{position:absolute;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:7px}
+.bz-story-comment input{min-width:0;flex:1;border:1px solid #ffffff66;border-radius:999px;background:#17191fbb;color:white;padding:12px 15px;outline:none}
+.bz-story-comment button{border:0;border-radius:999px;padding:0 15px;background:#fff;color:#111;font-weight:750}
+</style>
+<div id="bzStoryCommentBar" class="bz-story-comment" hidden><input id="bzStoryCommentInput" maxlength="500" placeholder="Storyga izoh yozing..."><button type="button" onclick="bzSendStoryComment()">Yuborish</button></div>
+<script id="bruz-social-fixes-20261221-js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),me=()=>firebase.auth().currentUser?.uid||'';
+const db=()=>firebase.firestore(),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const storyRef=id=>db().collection('stories').doc(id),postRef=id=>db().collection('posts').doc(id);
+function notify(t){if(typeof toast==='function')toast(t);else if($('bzUpgradeToast')){$('bzUpgradeToast').textContent=t;$('bzUpgradeToast').classList.add('show')}}
+window.bzStoryLike=async function(id){try{const ref=storyRef(id).collection('likes').doc(me()),d=await ref.get();if(d.exists)await ref.delete();else await ref.set({uid:me(),createdAt:Date.now()});notify(d.exists?'Layk bekor qilindi':'Storyga layk qo‘yildi')}catch(e){notify('Layk saqlanmadi: '+(e.code||e.message))}};
+window.bzStoryReact=async function(id,sticker){try{await storyRef(id).collection('reactions').doc(me()).set({uid:me(),sticker:sticker,createdAt:Date.now()});notify('Reaksiya yuborildi: '+sticker)}catch(e){notify('Reaksiya yuborilmadi: '+(e.code||e.message))}};
+window.bzStoryCommentFocus=function(){if($('bzStoryCommentInput'))$('bzStoryCommentInput').focus()};
+window.bzSendStoryComment=async function(){const x=window.__bzActiveStory,i=$('bzStoryCommentInput'),v=i?.value.trim();if(!x||!v)return;try{await storyRef(x.id).collection('comments').add({uid:me(),name:localStorage.getItem('bruz_profile_name')||'Foydalanuvchi',text:v.slice(0,500),createdAt:Date.now()});i.value='';notify('Storyga izoh yuborildi')}catch(e){notify('Izoh yuborilmadi: '+(e.code||e.message))}};
+function storyActions(x){const host=$('bzStoryActions');if(!host)return;const id=esc(x.id);if(x.uid===me()){host.innerHTML='<button onclick="bzEditStory(\''+id+'\')">Tahrirlash</button><button onclick="bzStoryViews(\''+id+'\')">Ko‘rishlar</button><button onclick="bzDeleteStory(\''+id+'\')">O‘chirish</button>';if($('bzStoryCommentBar'))$('bzStoryCommentBar').hidden=true}else{host.innerHTML='<button onclick="bzStoryLike(\''+id+'\')">♡ Layk</button><button onclick="bzStoryCommentFocus()">Izoh</button><button onclick="bzStoryReact(\''+id+'\',\'❤️\')">❤️</button><button onclick="bzStoryReact(\''+id+'\',\'🔥\')">🔥</button><button onclick="bzStoryReact(\''+id+'\',\'👏\')">👏</button><button onclick="bzStoryReact(\''+id+'\',\'😂\')">😂</button>';if($('bzStoryCommentBar'))$('bzStoryCommentBar').hidden=false}}
+const oldView=window.bzViewStory;
+if(typeof oldView==='function')window.bzViewStory=async function(id){const result=await oldView(id);try{const d=await storyRef(id).get();if(d.exists){window.__bzActiveStory={id:id,...d.data()};storyActions(window.__bzActiveStory)}}catch(e){notify('Story sozlamalari yuklanmadi')}return result};
+const oldClose=window.bzCloseStory;
+if(typeof oldClose==='function')window.bzCloseStory=function(){const r=oldClose();window.__bzActiveStory=null;if($('bzStoryCommentBar'))$('bzStoryCommentBar').hidden=true;if($('bzStoryCommentInput'))$('bzStoryCommentInput').value='';return r};
+function addStickerTools(){const caption=$('bzMediaCaption');if(!caption||$('bzStickerTray'))return;const tray=document.createElement('div');tray.id='bzStickerTray';tray.style.cssText='display:flex;gap:7px;flex-wrap:wrap;margin:6px 0';['❤️','😂','🔥','👏','😍','🎉','⭐','💯'].forEach(st=>{const b=document.createElement('button');b.type='button';b.textContent=st;b.title='Matnga stiker qo‘shish';b.style.cssText='border:0;border-radius:999px;padding:7px 10px;background:var(--light);font-size:19px';b.onclick=()=>{const p=caption.selectionStart??caption.value.length;caption.value=caption.value.slice(0,p)+st+caption.value.slice(p);caption.focus();caption.setSelectionRange(p+st.length,p+st.length)};tray.appendChild(b)});caption.insertAdjacentElement('beforebegin',tray)}
+document.addEventListener('click',e=>{if(e.target.closest('[onclick*="bzOpenComposer"]'))setTimeout(addStickerTools,0)});
+const oldOpen=window.bzOpenComposer;if(typeof oldOpen==='function')window.bzOpenComposer=function(t){const r=oldOpen(t);setTimeout(addStickerTools,0);return r};
+window.bzDownloadVideo=async function(id){try{const d=await postRef(id).get();if(!d.exists)throw new Error('Video topilmadi');const x=d.data();if(x.mediaType!=='video'||!x.mediaUrl)throw new Error('Video manzili topilmadi');notify('Video yuklab olinmoqda…');const res=await fetch(x.mediaUrl);if(!res.ok)throw new Error('Video serverdan olinmadi (HTTP '+res.status+')');const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bruz-video-'+id+'.mp4';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);notify('Video saqlash boshlandi')}catch(e){notify('Videoni saqlab bo‘lmadi: '+(e.message||e))}};
+const observer=new MutationObserver(()=>{document.querySelectorAll('.bz-reel').forEach(card=>{const caption=card.querySelector('.bz-reel-caption');if(!caption||caption.dataset.bzPatched)return;const name=caption.querySelector('b'),follow=caption.querySelector('button[onclick*="bzFollow"]');if(name&&follow){const row=document.createElement('div');row.className='bz-reel-author';name.parentNode.insertBefore(row,name);row.appendChild(name);row.appendChild(follow)}const id=card.querySelector('video')?.dataset.reel;if(id&&!card.querySelector('.bz-download-video')){const b=document.createElement('button');b.className='bz-download-video';b.type='button';b.textContent='↓';b.title='Videoni telefonga saqlash';b.setAttribute('aria-label','Videoni telefonga saqlash');b.onclick=()=>window.bzDownloadVideo(id);const side=card.querySelector('.bz-reel-side');if(side)side.appendChild(b)}caption.dataset.bzPatched='1'})});
+observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
