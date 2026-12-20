@@ -7231,21 +7231,22 @@ window.addEventListener('load',decorate,{once:true});
 const $=id=>document.getElementById(id);
 const fs=()=>firebase.firestore(),me=()=>firebase.auth().currentUser?.uid||'';
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const originalLike=window.bzLike;
 window.bzLike=async function(id){
  const card=[...document.querySelectorAll('.bz-reel')].find(x=>x.querySelector('video')?.dataset.reel===id);
  const button=card?.querySelector('.bz-reel-side button');
- const wasLiked=!!button?.classList.contains('bz-liked');
- const loader=window.bzLoadSocial;
- window.bzLoadSocial=()=>Promise.resolve();
  try{
-  await originalLike.call(this,id);
+  const ref=fs().collection('posts').doc(id).collection('likes').doc(me());
+  const current=await ref.get();
+  if(current.exists)await ref.delete();else await ref.set({uid:me(),createdAt:Date.now()});
+  const liked=!current.exists;
   if(button){
-   button.classList.toggle('bz-liked',!wasLiked);
+   button.classList.toggle('bz-liked',liked);
    const small=button.querySelector('small');
-   try{const snap=await fs().collection('posts').doc(id).collection('likes').get();if(small)small.textContent=snap.size.toLocaleString('uz-UZ')}catch(_){}
+   const snap=await fs().collection('posts').doc(id).collection('likes').get();
+   if(small)small.textContent=snap.size.toLocaleString('uz-UZ');
   }
- }finally{window.bzLoadSocial=loader}
+  if(typeof toast==='function')toast(liked?'Layk qo‘yildi':'Layk bekor qilindi');
+ }catch(e){if(typeof toast==='function')toast('Layk saqlanmadi: '+(e.code||e.message))}
 };
 const originalOpenComments=window.bzOpenComments;
 window.bzOpenComments=async function(id){
