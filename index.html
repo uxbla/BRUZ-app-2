@@ -6931,3 +6931,42 @@ document.addEventListener('keydown',event=>{
 
 </body>
 </html>
+<style id="bruz-reels-final-alignment-v5">
+/* Keep the Reel caption and its actions above the fixed bottom navigation. */
+.bz-reel-caption{
+  bottom:clamp(112px,16vh,158px)!important;
+  z-index:6!important;
+  padding-bottom:4px;
+}
+.bz-reel-caption button{margin-top:7px}
+.bz-reels-topbar .bz-reels-create{
+  left:14px!important;
+  right:auto!important;
+}
+</style>
+<script id="bruz-reels-final-alignment-v5-js">
+(function(){
+ 'use strict';
+ const labels=['Suhbatlar','Kontaktlar','Sozlamalar','Reels','Profil'];
+ function fixBottomLabels(){
+   const buttons=document.querySelectorAll('.app>.bottom button');
+   buttons.forEach((button,index)=>{
+     const span=button.querySelector('span');
+     if(span&&labels[index])span.textContent=labels[index];
+   });
+ }
+ const previousNav=window.nav;
+ if(typeof previousNav==='function'&&!previousNav.__bruzReelsLabelsFixed){
+   const wrapped=function(){
+     const result=previousNav.apply(this,arguments);
+     fixBottomLabels();
+     return result;
+   };
+   wrapped.__bruzReelsLabelsFixed=true;
+   window.nav=wrapped;
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fixBottomLabels,{once:true});
+ else fixBottomLabels();
+ window.addEventListener('load',fixBottomLabels,{once:true});
+})();
+</script>
