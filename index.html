@@ -7694,3 +7694,66 @@ if(typeof oldSettingsOpen==='function')window.settingsOpen=function(section){ret
 })();
 </script>
 
+
+<style id="bruz-profile-colorful-v1">
+#content .bz-profile-showcase{padding:18px 16px 10px;text-align:center}
+#content .bz-profile-plus{position:absolute;left:18px;top:22px;width:42px;height:42px;border:0;border-radius:50%;background:var(--light);color:var(--text);font-size:27px;box-shadow:0 5px 18px #0002}
+#content .bz-profile-avatar-ring{position:relative;width:148px;height:148px;margin:0 auto 16px;padding:6px;border-radius:50%;background:conic-gradient(#ff315c,#b42bff,#ffb52e,#ff315c)}
+#content .bz-profile-avatar-ring:before{content:"";position:absolute;inset:4px;border:4px solid var(--bg);border-radius:50%}
+#content .bz-profile-avatar-ring img,#content .bz-profile-avatar-ring .bz-profile-initial{position:relative;width:100%;height:100%;border:4px solid var(--bg);border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#2196f3,#9c45df,#ff8a45);display:grid;place-items:center;color:#fff;font-size:48px;font-weight:800}
+#content .bz-profile-tags{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+#content .bz-profile-tag{border:0;border-radius:22px;padding:8px 16px;color:#111;font-weight:850;background:#ffc928}
+#content .bz-profile-tag:nth-child(2){background:#f04438;color:#fff}
+#content .bz-profile-tag:nth-child(3){background:#f59e0b;color:#211}
+#content .bz-profile-bio-card,#content .bz-profile-handle{margin:12px 2px;padding:13px 15px;text-align:left;border-radius:17px;background:var(--light);box-shadow:0 5px 16px #00000012;white-space:pre-wrap}
+#content .bz-profile-handle{color:#2994f5;font-weight:750}
+#content .bz-profile-highlights{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:12px 4px 16px}
+#content .bz-profile-highlight{aspect-ratio:1;border-radius:50%;border:3px solid var(--bg);outline:2px solid #8b8b8b;background:var(--highlight);display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800;overflow:hidden}
+#content .bz-profile-highlight:nth-child(5n+1){--highlight:#1688ed}#content .bz-profile-highlight:nth-child(5n+2){--highlight:#20c957}#content .bz-profile-highlight:nth-child(5n+3){--highlight:#ef3939}#content .bz-profile-highlight:nth-child(5n+4){--highlight:#f5a000}#content .bz-profile-highlight:nth-child(5n){--highlight:#f6a36d}
+#content .bz-profile-highlight img{width:100%;height:100%;object-fit:cover}
+#content .bz-profile-stats{border:0!important;background:var(--light);border-radius:18px;margin:0 2px 12px}
+#content .bz-profile-post-head{padding:15px 4px}
+#content .bz-profile-grid{gap:4px;padding:0 2px 18px}
+#content .bz-profile-tile{border-radius:9px;background:linear-gradient(135deg,#e53935,#a24bd8,#1688ed)}
+#content .bz-profile-tile:nth-child(6n+1){background:#e53935}#content .bz-profile-tile:nth-child(6n+2){background:#a65bd1}#content .bz-profile-tile:nth-child(6n+3){background:#168d3b}#content .bz-profile-tile:nth-child(6n+4){background:#e27b61}#content .bz-profile-tile:nth-child(6n+5){background:#a77d5b}#content .bz-profile-tile:nth-child(6n){background:#e9ae09}
+#content .bz-profile-edit{margin:6px auto 12px;border:0;border-radius:13px;padding:10px 16px;background:var(--light);color:var(--text);font-weight:750}
+</style>
+<script id="bruz-profile-colorful-v1-js">
+(function(){
+ 'use strict';
+ const original=window.renderAccount;
+ if(typeof original!=='function'||original.__colorfulProfile)return;
+ function enhance(area){
+   if(!area)return;
+   const old=area.firstElementChild;
+   if(old&&old.querySelector('.avatar-upload-wrap'))old.style.display='none';
+   const name=localStorage.getItem('bruz_profile_name')||'BRUZ';
+   const username=localStorage.getItem('bruz_profile_username')||'';
+   const bio=localStorage.getItem('bruz_profile_bio')||'';
+   const photo=localStorage.getItem('bruz_profile_photo')||'';
+   const hero=document.createElement('section');
+   hero.className='bz-profile-showcase';
+   hero.style.position='relative';
+   const plus=document.createElement('button');
+   plus.className='bz-profile-plus';plus.type='button';plus.textContent='+';
+   plus.title='Story yoki post qo‘shish';
+   plus.onclick=()=>window.bzOpenComposer&&window.bzOpenComposer('story');
+   const ring=document.createElement('div');ring.className='bz-profile-avatar-ring';
+   if(photo){const img=document.createElement('img');img.src=photo;img.alt='Profil rasmi';ring.appendChild(img)}
+   else{const initial=document.createElement('div');initial.className='bz-profile-initial';initial.textContent=(name.trim()[0]||'B').toUpperCase();ring.appendChild(initial)}
+   const tags=document.createElement('div');tags.className='bz-profile-tags';
+   [['BRUZ','main'],['BLOGGER','red'],['CREATOR','gold']].forEach(([label])=>{const b=document.createElement('span');b.className='bz-profile-tag';b.textContent=label;tags.appendChild(b)});
+   const title=document.createElement('div');title.style.cssText='font-size:21px;font-weight:850;margin:0 0 3px';title.textContent=name;
+   const bioBox=document.createElement('div');bioBox.className='bz-profile-bio-card';bioBox.textContent=bio||'BRUZ · Reels · Stories';
+   const handle=document.createElement('div');handle.className='bz-profile-handle';handle.textContent='@'+(username.replace(/^@/,'')||'bruz');
+   const edit=document.createElement('button');edit.className='bz-profile-edit';edit.textContent='Profilni tahrirlash';edit.onclick=()=>window.editProfileFields&&window.editProfileFields();
+   const highlights=document.createElement('div');highlights.className='bz-profile-highlights';
+   for(let i=0;i<5;i++){const b=document.createElement('button');b.type='button';b.className='bz-profile-highlight';b.textContent=i===0?'+':'✦';b.title=i===0?'Story qo‘shish':'Storylar';b.onclick=()=>window.bzOpenComposer&&window.bzOpenComposer('story');highlights.appendChild(b)}
+   hero.append(plus,ring,tags,title,bioBox,handle,edit,highlights);
+   area.insertBefore(hero,area.firstChild);
+ }
+ function wrapped(area){const result=original.apply(this,arguments);enhance(area);return result}
+ wrapped.__colorfulProfile=true;
+ window.renderAccount=wrapped;
+})();
+</script>
