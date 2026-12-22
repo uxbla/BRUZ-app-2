@@ -1,12 +1,13 @@
 'use strict';
 
 const CACHE_PREFIX = 'bruz-app-2-';
-const CACHE_NAME = CACHE_PREFIX + 'v8';
+const CACHE_NAME = CACHE_PREFIX + 'v10';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './bruz-logo.svg',
+  './bruz-logo.svg?v=10',
   './icon-192.png?v=8'
 ];
 
