@@ -7722,38 +7722,17 @@ if(typeof oldSettingsOpen==='function')window.settingsOpen=function(section){ret
 (function(){
  'use strict';
  const original=window.renderAccount;
- if(typeof original!=='function'||original.__colorfulProfile)return;
- function enhance(area){
-   if(!area)return;
-   const old=area.firstElementChild;
-   if(old&&old.querySelector('.avatar-upload-wrap'))old.style.display='none';
-   const name=localStorage.getItem('bruz_profile_name')||'BRUZ';
-   const username=localStorage.getItem('bruz_profile_username')||'';
-   const bio=localStorage.getItem('bruz_profile_bio')||'';
-   const photo=localStorage.getItem('bruz_profile_photo')||'';
-   const hero=document.createElement('section');
-   hero.className='bz-profile-showcase';
-   hero.style.position='relative';
-   const plus=document.createElement('button');
-   plus.className='bz-profile-plus';plus.type='button';plus.textContent='+';
-   plus.title='Story yoki post qo‘shish';
-   plus.onclick=()=>window.bzOpenComposer&&window.bzOpenComposer('story');
-   const ring=document.createElement('div');ring.className='bz-profile-avatar-ring';
-   if(photo){const img=document.createElement('img');img.src=photo;img.alt='Profil rasmi';ring.appendChild(img)}
-   else{const initial=document.createElement('div');initial.className='bz-profile-initial';initial.textContent=(name.trim()[0]||'B').toUpperCase();ring.appendChild(initial)}
-   const tags=document.createElement('div');tags.className='bz-profile-tags';
-   [['BRUZ','main'],['BLOGGER','red'],['CREATOR','gold']].forEach(([label])=>{const b=document.createElement('span');b.className='bz-profile-tag';b.textContent=label;tags.appendChild(b)});
-   const title=document.createElement('div');title.style.cssText='font-size:21px;font-weight:850;margin:0 0 3px';title.textContent=name;
-   const bioBox=document.createElement('div');bioBox.className='bz-profile-bio-card';bioBox.textContent=bio||'BRUZ · Reels · Stories';
-   const handle=document.createElement('div');handle.className='bz-profile-handle';handle.textContent='@'+(username.replace(/^@/,'')||'bruz');
-   const edit=document.createElement('button');edit.className='bz-profile-edit';edit.textContent='Profilni tahrirlash';edit.onclick=()=>window.editProfileFields&&window.editProfileFields();
-   const highlights=document.createElement('div');highlights.className='bz-profile-highlights';
-   for(let i=0;i<5;i++){const b=document.createElement('button');b.type='button';b.className='bz-profile-highlight';b.textContent=i===0?'+':'✦';b.title=i===0?'Story qo‘shish':'Storylar';b.onclick=()=>window.bzOpenComposer&&window.bzOpenComposer('story');highlights.appendChild(b)}
-   hero.append(plus,ring,tags,title,bioBox,handle,edit,highlights);
-   area.insertBefore(hero,area.firstChild);
+ if(typeof original!=='function'||original.__communityRestore)return;
+ function wrapped(area){
+   const result=original.apply(this,arguments);
+   if(area&&area.firstElementChild){
+     area.firstElementChild.style.display='';
+   }
+   const showcase=area&&area.querySelector('.bz-profile-showcase');
+   if(showcase)showcase.remove();
+   return result;
  }
- function wrapped(area){const result=original.apply(this,arguments);enhance(area);return result}
- wrapped.__colorfulProfile=true;
+ wrapped.__communityRestore=true;
  window.renderAccount=wrapped;
 })();
 </script>
