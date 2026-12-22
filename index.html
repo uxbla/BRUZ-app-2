@@ -7771,3 +7771,93 @@ if(typeof oldSettingsOpen==='function')window.settingsOpen=function(section){ret
  window.renderAccount=wrapped;
 })();
 </script>
+
+<style id="bruz-quality-pack-v1">
+/* 1. Keyboard focus is visible without changing the normal pointer design. */
+:where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--blue,#1976d2)!important;outline-offset:3px!important}
+/* 2. Respect the device's reduced-motion preference. */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* 3. Keep taps visually consistent on mobile. */
+button,a{-webkit-tap-highlight-color:transparent}
+/* 4. Network status message stays out of the way and respects safe areas. */
+#bruzNetworkStatus{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:10050;padding:11px 14px;border-radius:13px;background:#172033;color:#fff;text-align:center;font:600 13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 6px 24px #0003;display:none}
+#bruzNetworkStatus[data-state="offline"]{display:block;background:#9f2727}
+#bruzNetworkStatus[data-state="online"]{display:block;background:#176b3a}
+</style>
+<script id="bruz-quality-pack-v1-js">
+(function(){
+ 'use strict';
+ if(window.__bruzQualityPackV1)return;
+ window.__bruzQualityPackV1=true;
+ // 5. One reusable, accessible network-status element.
+ var status=document.createElement('div');
+ status.id='bruzNetworkStatus';
+ status.setAttribute('role','status');
+ status.setAttribute('aria-live','polite');
+ document.addEventListener('DOMContentLoaded',function(){
+   if(!document.getElementById(status.id))document.body.appendChild(status);
+ });
+ function networkState(online){
+   status.dataset.state=online?'online':'offline';
+   status.textContent=online?'Internet aloqasi tiklandi':'Internet aloqasi yo‘q. Ayrim funksiyalar ishlamasligi mumkin.';
+   if(online)window.setTimeout(function(){if(status.dataset.state==='online')status.removeAttribute('data-state')},3200);
+ }
+ // 6. Inform users when connectivity changes.
+ window.addEventListener('offline',function(){networkState(false)});
+ window.addEventListener('online',function(){networkState(true)});
+ if(navigator.onLine===false)networkState(false);
+ // 7. Report uncaught runtime errors for debugging without interrupting the app.
+ window.addEventListener('error',function(event){
+   console.warn('[BRUZ runtime error]',event.message||'Unknown error',event.filename||'',event.lineno||'');
+ });
+ // 8. Catch rejected async operations so they are visible in diagnostics.
+ window.addEventListener('unhandledrejection',function(event){
+   console.warn('[BRUZ async error]',event.reason||'Unknown rejection');
+ });
+ // 9-10. Optimize both existing and dynamically added images.
+ function prepareImages(root){
+   if(!root||!root.querySelectorAll)return;
+   var imgs=[];
+   if(root.tagName==='IMG')imgs.push(root);
+   imgs=imgs.concat(Array.from(root.querySelectorAll('img')));
+   imgs.forEach(function(img){
+     if(!img.hasAttribute('loading')&&!img.closest('.header,.chat-header'))img.loading='lazy';
+     if(!img.hasAttribute('decoding'))img.decoding='async';
+   });
+ }
+ // 11. Secure links that open a new tab from reverse-tabnabbing.
+ function secureLinks(root){
+   if(!root||!root.querySelectorAll)return;
+   var links=[];
+   if(root.matches&&root.matches('a[target="_blank"]'))links.push(root);
+   links=links.concat(Array.from(root.querySelectorAll('a[target="_blank"]')));
+   links.forEach(function(a){
+     var rel=(a.getAttribute('rel')||'').split(/\s+/).filter(Boolean);
+     ['noopener','noreferrer'].forEach(function(v){if(!rel.includes(v))rel.push(v)});
+     a.setAttribute('rel',rel.join(' '));
+   });
+ }
+ // 12. Add accessible names to icon-only buttons when a title already exists.
+ function labelIconButtons(root){
+   if(!root||!root.querySelectorAll)return;
+   var buttons=[];
+   if(root.matches&&root.matches('button[title]'))buttons.push(root);
+   buttons=buttons.concat(Array.from(root.querySelectorAll('button[title]')));
+   buttons.forEach(function(b){
+     if(!b.hasAttribute('aria-label')&&!b.textContent.trim())b.setAttribute('aria-label',b.title);
+   });
+ }
+ function enhance(root){prepareImages(root);secureLinks(root);labelIconButtons(root)}
+ function start(){
+   enhance(document);
+   // 13. Keep improvements applied to content inserted by chat, posts and reels.
+   if(window.MutationObserver){
+     var observer=new MutationObserver(function(records){
+       records.forEach(function(record){record.addedNodes.forEach(function(node){if(node.nodeType===1)enhance(node)})});
+     });
+     observer.observe(document.body,{childList:true,subtree:true});
+   }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
