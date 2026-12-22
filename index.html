@@ -1434,54 +1434,6 @@ a, a:visited{color:#0a84ff!important;text-decoration:underline;text-underline-of
 </header>
 <div class="search"><span><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%228%22/%3E%3Cline%20x1%3D%2221%22%20y1%3D%2221%22%20x2%3D%2216.65%22%20y2%3D%2216.65%22/%3E%3C/svg%3E" alt="" style="width:1em;height:1em;vertical-align:-0.15em;display:inline-block"></span><input id="search" placeholder="Qidiruv..." oninput="render()"></div>
 
-<style id="bruz-quick-actions-v1">
-#bruzQuickActions{display:flex;gap:9px;overflow-x:auto;padding:2px 14px 12px;scrollbar-width:none;background:var(--bg);flex-shrink:0}
-#bruzQuickActions::-webkit-scrollbar{display:none}
-#bruzQuickActions .bruz-quick{flex:0 0 76px;min-width:76px;min-height:76px;border:1px solid var(--border);border-radius:17px;background:var(--light);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font:650 11px/1.15 system-ui,sans-serif;cursor:pointer}
-#bruzQuickActions .bruz-quick:active{transform:scale(.96)}
-#bruzQuickActions .bruz-quick-icon{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:#1976d2;color:#fff;font-size:22px;line-height:1}
-#bruzQuickActions .bruz-quick:nth-child(2) .bruz-quick-icon{background:#16a36a}
-#bruzQuickActions .bruz-quick:nth-child(3) .bruz-quick-icon{background:#8b5cf6}
-#bruzQuickActions .bruz-quick:nth-child(4) .bruz-quick-icon{background:#e58a16}
-#bruzQuickActions .bruz-quick:nth-child(5) .bruz-quick-icon{background:#d9467c}
-#bruzQuickActions .bruz-quick:nth-child(6) .bruz-quick-icon{background:#475569}
-@media(min-width:431px){#bruzQuickActions{padding-left:18px;padding-right:18px}}
-</style>
-<script id="bruz-quick-actions-v1-js">
-(function(){
- 'use strict';
- function install(){
-   if(document.getElementById('bruzQuickActions'))return;
-   var tabs=document.getElementById('tabs');if(!tabs)return;
-   var bar=document.createElement('div');bar.id='bruzQuickActions';bar.setAttribute('aria-label','Tezkor amallar');
-   var actions=[
-     ['+','Guruh',function(){window.openCreate('group')}],
-     ['▤','Kanal',function(){window.openCreate('channel')}],
-     ['◎','Story',function(){window.bzOpenComposer('story')}],
-     ['▶','Reels',function(){window.nav&&window.nav('reels',document.querySelector('.bottom button[onclick*="reels"]'))}],
-     ['▣','Post',function(){window.bzOpenComposer('post')}],
-     ['♙','Kontakt',function(){window.openContact()}]
-   ];
-   actions.forEach(function(item){
-     var button=document.createElement('button');button.type='button';button.className='bruz-quick';
-     var icon=document.createElement('span');icon.className='bruz-quick-icon';icon.textContent=item[0];
-     var label=document.createElement('span');label.textContent=item[1];
-     button.append(icon,label);button.addEventListener('click',item[2]);bar.appendChild(button);
-   });
-   tabs.parentNode.insertBefore(bar,tabs);
- }
- function sync(){var bar=document.getElementById('bruzQuickActions');if(bar)bar.style.display=window.currentNav&&window.currentNav!=='chats'?'none':''}
- document.addEventListener('DOMContentLoaded',function(){
-   install();
-   var oldNav=window.nav;
-   if(typeof oldNav==='function'&&!oldNav.__bruzQuickActions){
-     var wrapped=function(){var result=oldNav.apply(this,arguments);sync();return result};
-     wrapped.__bruzQuickActions=true;window.nav=wrapped;
-   }
-   sync();
- });
-})();
-</script>
 <div class="tabs" id="tabs">
  <button class="active" onclick="sub('groups',this)">GURUHLAR</button><button onclick="sub('channels',this)">KANALLAR</button><button onclick="sub('friends',this)">KONTAKTLAR</button><button onclick="sub('all',this)">HAMMASI</button>
 </div>
