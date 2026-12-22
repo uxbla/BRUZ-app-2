@@ -2656,7 +2656,49 @@ function closeBruzAI(){
  closeAllMenus();
 }
 </script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+<style id="bruz-update-banner-style">
+#bruzUpdateBanner{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:10060;display:none;align-items:center;gap:10px;padding:12px 14px;border-radius:15px;background:#172033;color:#fff;box-shadow:0 8px 28px #0004;font:600 13px/1.35 system-ui,sans-serif}
+#bruzUpdateBanner button{border:0;border-radius:10px;padding:9px 13px;background:#fff;color:#172033;font-weight:800}
+#bruzUpdateBanner span{flex:1}
+</style>
+<script id="bruz-update-manager">
+(function(){
+ 'use strict';
+ if(!('serviceWorker' in navigator))return;
+ var banner,registration,reloading=false;
+ function showUpdate(){
+   if(!banner){
+     banner=document.createElement('div');banner.id='bruzUpdateBanner';banner.setAttribute('role','status');
+     var label=document.createElement('span');label.textContent='BRUZ yangilandi. Yangi versiyani oching.';
+     var button=document.createElement('button');button.type='button';button.textContent='Yangilash';
+     button.addEventListener('click',function(){
+       if(registration&&registration.waiting)registration.waiting.postMessage({type:'BRUZ_SKIP_WAITING'});
+       else window.location.reload();
+     });
+     banner.append(label,button);document.body.appendChild(banner);
+   }
+   banner.style.display='flex';
+ }
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+   if(reloading)return;reloading=true;window.location.reload();
+ });
+ window.addEventListener('load',function(){
+   navigator.serviceWorker.register('./sw.js').then(function(reg){
+     registration=reg;
+     if(reg.waiting&&navigator.serviceWorker.controller)showUpdate();
+     reg.addEventListener('updatefound',function(){
+       var worker=reg.installing;if(!worker)return;
+       worker.addEventListener('statechange',function(){
+         if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdate();
+       });
+     });
+     document.addEventListener('visibilitychange',function(){
+       if(document.visibilityState==='visible')reg.update().catch(function(){});
+     });
+   }).catch(function(error){console.warn('[BRUZ] Service Worker registration failed',error)});
+ });
+})();
+</script>
 <script>
 window.alert = function (msg) {
   var old = document.getElementById('bruzToast'); if (old) old.remove();
