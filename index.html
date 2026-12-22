@@ -6582,7 +6582,7 @@ window.bzPrepareImage=function(file,quality){
 window.bzPublishMedia=async function(){
   let user=uid();
   const input=$('bzMediaFile'),original=input?.files?.[0],type=window.__bzSocialType||'post';
-  const caption=$('bzMediaCaption')?.value.trim()||'',audience=$('bzMediaAudience')?.value||'public';
+  const caption=$('bzMediaCaption')?.value.trim()||'',audience=type==='story'?($('bzStoryAudience')?.value||$('bzMediaAudience')?.value||'public'):($('bzMediaAudience')?.value||'public');
   const quality=$('bzUploadQuality')?.value||'balanced',btn=$('bzPublishBtn');
   if(!user){
     try{await window.bruzGetFirebaseIdToken();user=uid()}
@@ -7082,6 +7082,28 @@ if(typeof oldSettings==='function')window.renderSettings=function(){const r=oldS
 const score=(id,delta)=>{try{const x=JSON.parse(localStorage.getItem('bruz_reel_interest')||'{}');x[id]=Math.max(-10,Math.min(20,Number(x[id]||0)+delta));localStorage.setItem('bruz_reel_interest',JSON.stringify(x))}catch(e){}};
 document.addEventListener('click',e=>{const v=e.target.closest('.bz-reel video');if(v&&v.dataset.reel)score(v.dataset.reel,v.paused?1:-1)});
 document.addEventListener('DOMContentLoaded',ensureOptions);window.addEventListener('load',ensureOptions);
+})();
+</script><script id="bruz-story-playback-v22">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const oldView=window.bzViewStory;
+if(typeof oldView==='function')window.bzViewStory=async function(id){
+ const r=await oldView.apply(this,arguments);
+ const x=window.__bzActiveStory||null;
+ if(!x)return r;
+ const host=$('bzStoryMedia');
+ if(host&&x.audioUrl){const audio=document.createElement('audio');audio.src=x.audioUrl;audio.controls=true;audio.autoplay=true;audio.loop=true;audio.style.cssText='position:absolute;left:14px;right:14px;bottom:calc(118px + env(safe-area-inset-bottom,0px));width:calc(100% - 28px);max-width:420px;z-index:6';host.appendChild(audio);audio.play().catch(()=>{})}
+ if(host&&Array.isArray(x.storyStickers)&&x.storyStickers.length){const layer=document.createElement('div');layer.style.cssText='position:absolute;inset:18% 8% 25%;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;pointer-events:none;z-index:3;font-size:38px;text-shadow:0 2px 10px #000';layer.textContent=x.storyStickers.join(' ');host.appendChild(layer)}
+ if(x.allowReplies===false&&$('bzStoryCommentBar'))$('bzStoryCommentBar').hidden=true;
+ return r;
+};
+const oldClose=window.bzCloseStory;
+if(typeof oldClose==='function')window.bzCloseStory=function(){const host=$('bzStoryMedia');host?.querySelectorAll('audio').forEach(a=>{a.pause();a.removeAttribute('src');a.load()});return oldClose.apply(this,arguments)};
+const watch=new WeakMap();
+document.addEventListener('play',e=>{const v=e.target;if(!v.matches('.bz-reel video'))return;watch.set(v,{start:Date.now(),last:0})},true);
+document.addEventListener('timeupdate',e=>{const v=e.target;if(!v.matches('.bz-reel video'))return;const w=watch.get(v);if(!w)return;const sec=Math.floor((Date.now()-w.start)/1000);if(sec>=5&&sec-w.last>=5){w.last=sec;try{const x=JSON.parse(localStorage.getItem('bruz_reel_interest')||'{}');x[v.dataset.reel]=Math.min(20,Number(x[v.dataset.reel]||0)+1);localStorage.setItem('bruz_reel_interest',JSON.stringify(x))}catch(_){} }},true);
+document.addEventListener('click',e=>{const v=e.target.closest('.bz-reel video');if(!v)return;if(v.paused){v.play().catch(()=>{});}else v.pause();},true);
 })();
 </script></body>
 </html>
