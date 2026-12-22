@@ -8338,3 +8338,55 @@ if(typeof oldView==='function')window.bzViewStory=async function(){const r=await
 })();
 </script>
 
+
+<!-- BRUZ batch 3: Reels interactions and feedback -->
+<style id="bruz-batch3-style">
+.bz-reel-author{display:flex!important;align-items:center!important;gap:9px!important;min-height:40px!important;position:relative!important}
+.bz-reel-author .bz-reel-avatar-hit,.bz-reel-author .bz-reel-avatar{order:0!important;flex:0 0 38px!important;width:38px!important;height:38px!important;margin:0!important}
+.bz-reel-author b{order:1!important;min-width:0!important;flex:0 1 auto!important}
+.bz-reel-author button:not(.bz-reel-avatar-hit){order:2!important}
+.bz-count-modal{position:fixed;inset:0;z-index:26000;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+.bz-count-modal>section{width:min(100%,520px);max-height:65dvh;overflow:auto;background:var(--bg);color:var(--text);border-radius:22px 22px 0 0;padding:20px}
+.bz-count-modal header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.bz-count-modal button{border:0;border-radius:12px;padding:9px 13px;background:var(--light);color:var(--text)}
+.bz-count-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bz-count-grid article{padding:15px;border-radius:15px;background:var(--light)}
+.bz-count-grid strong{display:block;font-size:24px}
+.bz-reel-progress-v3,.bz-story-progress{position:absolute;top:8px;left:12px;right:12px;height:3px;background:#ffffff55;border-radius:8px;overflow:hidden;z-index:20}
+.bz-reel-progress-v3 i,.bz-story-progress i{display:block;height:100%;width:0;background:#b8bec8;transition:width .08s linear}
+.bz-rating-modal{position:fixed;inset:0;z-index:27000;background:#000a;display:flex;align-items:center;justify-content:center;padding:18px}
+.bz-rating-modal section{width:min(100%,420px);padding:22px;border-radius:24px;background:var(--bg);color:var(--text)}
+.bz-rating-stars{display:flex;justify-content:center;gap:8px;margin:18px 0}
+.bz-rating-stars button{border:0;background:transparent;color:#89909a;font-size:32px;padding:2px}
+.bz-rating-stars button.active{color:#ffb323}
+.bz-rating-modal textarea{width:100%;min-height:90px;box-sizing:border-box;border:1px solid var(--border);border-radius:13px;padding:12px;background:var(--light);color:var(--text);font:inherit}
+.bz-rating-modal .bz-rating-submit{width:100%;margin-top:12px;background:#1685ef;color:#fff;border:0;border-radius:13px;padding:13px;font-weight:800}
+</style>
+<script id="bruz-batch3-js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// 32. Keep the Reels avatar aligned with the author name.
+function fixAuthors(){document.querySelectorAll('.bz-reel-author').forEach(row=>{const av=row.querySelector('.bz-reel-avatar-hit,.bz-reel-avatar'),name=row.querySelector('b');if(av&&name){row.insertBefore(av,row.firstChild);row.insertBefore(name,av.nextSibling)}})}
+// 33. Show like and view totals when the count is tapped.
+function showCounts(card){const v=card.querySelector('video'),id=v?.dataset.reel;if(!id)return;document.getElementById('bzCountModal')?.remove();const likes=card.querySelector('.bz-reel-side button small')?.textContent||'0',views=card.querySelector('.bz-reel-caption>small')?.textContent||'0';const m=document.createElement('div');m.id='bzCountModal';m.className='bz-count-modal';m.innerHTML='<section><header><b>Reels statistikasi</b><button type="button">Yopish</button></header><div class="bz-count-grid"><article>Layklar<strong>'+esc(likes)+'</strong></article><article>Ko‘rishlar<strong>'+esc(views.replace(/[^0-9.,KkMm]/g,''))+'</strong></article></div></section>';m.addEventListener('click',e=>{if(e.target===m||e.target.closest('header button'))m.remove()});document.body.appendChild(m)}
+document.addEventListener('click',e=>{const n=e.target.closest('.bz-reel-side button small');if(n){e.preventDefault();e.stopPropagation();showCounts(n.closest('.bz-reel'))}},true);
+// 34. Swipe left/right switches only the five bottom tabs.
+(function(){let x=0,y=0,active=false;const root=document.querySelector('.app')||document.body;root.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x=e.touches[0].clientX;y=e.touches[0].clientY;active=true},{passive:true});root.addEventListener('touchend',e=>{if(!active||!e.changedTouches.length)return;active=false;const t=e.changedTouches[0],dx=t.clientX-x,dy=t.clientY-y;if(Math.abs(dx)<75||Math.abs(dx)<Math.abs(dy)*1.35)return;if(e.target.closest('input,textarea,select,button,a,video,.bz-rating-modal,.bz-count-modal'))return;const bs=[...document.querySelectorAll('.bottom button')];if(bs.length!==5)return;const i=bs.findIndex(b=>b.classList.contains('active')),j=Math.max(0,Math.min(4,(i<0?0:i)+(dx<0?1:-1)));if(j!==i)bs[j].click()},{passive:true})})();
+// 35. Enable sound on direct interaction; browser autoplay restrictions still apply.
+document.addEventListener('pointerdown',e=>{const v=e.target.closest('.bz-reel video');if(!v)return;v.muted=false;v.volume=1;if(v.paused)v.play().catch(()=>{})},{capture:true});
+document.addEventListener('play',e=>{const v=e.target;if(v instanceof HTMLVideoElement&&v.closest('.bz-reel')){v.muted=false;v.volume=1}},{capture:true});
+// 36. Existing tap-to-pause is preserved; show a pause mark while paused.
+document.addEventListener('click',e=>{const v=e.target.closest('.bz-reel video');if(!v)return;setTimeout(()=>{const c=v.closest('.bz-reel');if(!c)return;let m=c.querySelector('.bz-play-state');if(!m){m=document.createElement('div');m.className='bz-play-state';m.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;color:white;font-size:42px;pointer-events:none;text-shadow:0 2px 12px #000';c.appendChild(m)}m.textContent=v.paused?'Ⅱ':''},0)});
+// 37. Playback progress for Reels and video Stories.
+function progress(v,host,cls){if(!v||!host||host.querySelector('.'+cls))return;const b=document.createElement('div');b.className=cls;b.innerHTML='<i></i>';host.appendChild(b);const i=b.firstElementChild,up=()=>{if(v.duration>0)i.style.width=Math.max(0,Math.min(100,v.currentTime/v.duration*100))+'%'};v.addEventListener('timeupdate',up);v.addEventListener('durationchange',up);v.addEventListener('ended',()=>i.style.width='100%')}
+function decorate(){document.querySelectorAll('.bz-reel').forEach(c=>progress(c.querySelector('video'),c,'bz-reel-progress-v3'));const h=$('bzStoryMedia'),v=h?.querySelector('video');if(h&&v)progress(v,h,'bz-story-progress');fixAuthors()}
+new MutationObserver(decorate).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',decorate);window.addEventListener('load',decorate);
+// 39. Foreground browser alerts. True background push requires Firebase Cloud Messaging setup.
+if('Notification'in window&&Notification.permission==='default'){const b=document.createElement('button');b.id='bzEnableNotifications';b.type='button';b.textContent='Bildirishnomalarni yoqish';b.style.cssText='position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:12000;border:0;border-radius:13px;padding:10px 13px;background:#1685ef;color:#fff;font-weight:700';document.addEventListener('DOMContentLoaded',()=>{if(!localStorage.getItem('bruz_notification_prompted'))document.body.appendChild(b)});b.onclick=async()=>{localStorage.setItem('bruz_notification_prompted','1');const p=await Notification.requestPermission();b.remove();if(typeof toast==='function')toast(p==='granted'?'Bildirishnomalar yoqildi':'Ruxsat berilmadi')}}
+let lastKey='';const oldMessages=window.renderMessages;if(typeof oldMessages==='function')window.renderMessages=function(msgs){const r=oldMessages.apply(this,arguments);try{if(Notification.permission==='granted'&&Array.isArray(msgs)&&msgs.length){const m=msgs[msgs.length-1],k=[m.id||'',m.ts||m.createdAt||'',m.text||m.message||''].join('|');if(k!==lastKey&&m.from!==window.currentChat?.myPhone){lastKey=k;new Notification('BRUZ · Yangi xabar',{body:String(m.text||m.message||'Yangi xabar').slice(0,120),icon:'./icon-192.png',tag:'bruz-message'})}}}catch(e){console.warn('BRUZ notification',e)}return r};
+// 40. One-minute, one-time 1–5 rating prompt with optional reason.
+function askRating(){if(sessionStorage.getItem('bruz_rating_session'))return;sessionStorage.setItem('bruz_rating_session','1');setTimeout(()=>{if(!window.firebase?.auth||!firebase.auth().currentUser)return;const uid=firebase.auth().currentUser.uid,key='bruz_rating_done_'+uid;if(localStorage.getItem(key)||$('bzRatingModal'))return;let score=0;const m=document.createElement('div');m.id='bzRatingModal';m.className='bz-rating-modal';m.innerHTML='<section><h3 style="margin:0;text-align:center">BRUZ sizga yoqdimi?</h3><p style="text-align:center;color:var(--sub)">1 dan 5 gacha baholang.</p><div class="bz-rating-stars">'+[1,2,3,4,5].map(n=>'<button type="button" data-score="'+n+'" aria-label="'+n+' yulduz">★</button>').join('')+'</div><textarea id="bzRatingReason" maxlength="600" placeholder="Sababini yozing (ixtiyoriy)"></textarea><button class="bz-rating-submit" type="button" disabled>Yuborish</button><button type="button" class="bz-rating-later" style="display:block;margin:10px auto 0;background:transparent">Keyinroq</button></section>';document.body.appendChild(m);const stars=[...m.querySelectorAll('[data-score]')],send=m.querySelector('.bz-rating-submit');stars.forEach(b=>b.onclick=()=>{score=+b.dataset.score;stars.forEach(s=>s.classList.toggle('active',+s.dataset.score<=score));send.disabled=false});m.querySelector('.bz-rating-later').onclick=()=>m.remove();send.onclick=async()=>{if(!score)return;send.disabled=true;send.textContent='Yuborilmoqda…';try{await firebase.firestore().collection('appRatings').add({uid,score,reason:$('bzRatingReason').value.trim().slice(0,600),createdAt:firebase.firestore.FieldValue.serverTimestamp(),version:'1.0'});localStorage.setItem(key,'1');m.remove();if(typeof toast==='function')toast('Bahoyingiz uchun rahmat!')}catch(e){send.disabled=false;send.textContent='Qayta yuborish';if(typeof toast==='function')toast('Baho yuborilmadi: '+(e.code||e.message))}}},60000)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',askRating,{once:true});else askRating();
+})();
+</script>
