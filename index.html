@@ -6500,7 +6500,7 @@ body.dark .bz-social-sheet,body.dark .bz-input-card{background:#171a20;color:#f6
 @media(min-width:650px){.bz-social-sheet{border-radius:28px;margin-bottom:20px}.bz-social-modal{align-items:center}.bz-reel{max-width:470px;margin:16px auto}.bz-reel video{height:680px}}
 </style>
 <div class="bz-story-view" id="bzStoryViewer"><div class="bz-story-top"><div class="bz-story-progress"><span id="bzStoryProgress"></span></div><div class="bz-story-user"><span id="bzStoryOwner"></span><span id="bzStoryTime" style="opacity:.7;font-weight:400"></span></div></div><button class="bz-story-close" onclick="bzCloseStory()">×</button><div id="bzStoryMedia"></div><div id="bzStoryCaption" style="position:absolute;bottom:65px;left:20px;right:20px;text-align:center;text-shadow:0 2px 8px #000;font-weight:600"></div><div id="bzStoryActions" class="bz-story-actions"></div><div id="bzStoryStickerBar" hidden></div><div id="bzStoryCommentBar" class="bz-story-comment" hidden><input id="bzStoryCommentInput" maxlength="500" placeholder="Storyga izoh yozing..."><button type="button" onclick="bzSendStoryComment()">Yuborish</button></div></div>
-<div class="bz-social-modal" id="bzSocialModal"><div class="bz-social-sheet"><div class="bz-sheet-head"><h2 id="bzComposerTitle">Yangi post</h2><button class="bz-close" onclick="bzCloseComposer()">×</button></div><label class="bz-media-pick" id="bzMediaPick" for="bzMediaFile"><span id="bzMediaPickText">＋ Rasm yoki video tanlang</span></label><input id="bzMediaFile" type="file" accept="image/*,video/*" hidden><div class="bz-hint" id="bzUploadHint">Profilingizda ko‘rinadigan rasm yoki video tanlang.</div><div class="bz-media-tools"><button type="button" onclick="bzCheckMedia()">✦ Video sifatini tekshirish</button><span id="bzMediaCheckResult">Video tanlang, BRUZ mosligini tekshiradi.</span></div><div class="bz-upload-settings"><label>Joylash sifati<select id="bzUploadQuality"><option value="original">Asl sifat</option><option value="balanced">Tavsiya etilgan</option><option value="data">Kam internet sarfi</option></select></label><label>Kim ko‘rsin<select id="bzMediaAudience"><option value="public">Hamma ko‘rsin</option><option value="followers">Faqat obunachilar</option></select></label></div><div class="bz-upload-progress" id="bzUploadProgress" hidden><div class="bz-upload-progress-top"><b id="bzUploadProgressText">Yuklash tayyorlanmoqda…</b><button type="button" onclick="bzCancelUpload()">Bekor qilish</button></div><div class="bz-upload-track"><i id="bzUploadProgressBar"></i></div></div><textarea id="bzMediaCaption" rows="3" maxlength="1500" placeholder="Izoh yozing..."></textarea><button class="primary" id="bzPublishBtn" onclick="bzPublishMedia()">Joylash</button></div></div>
+<div class="bz-social-modal" id="bzSocialModal"><div class="bz-social-sheet"><div class="bz-sheet-head"><h2 id="bzComposerTitle">Yangi post</h2><button class="bz-close" onclick="bzCloseComposer()">×</button></div><label class="bz-media-pick" id="bzMediaPick" for="bzMediaFile"><span id="bzMediaPickText">＋ Rasm yoki video tanlang</span></label><input id="bzMediaFile" type="file" accept="image/*,video/*" hidden><div id="bzAudioPicker" class="bz-audio-picker" hidden><label for="bzAudioFile">♫ Musiqa qo‘shish</label><input id="bzAudioFile" type="file" accept="audio/*" hidden><span id="bzAudioName">Telefoningizdan qo‘shiq tanlang</span></div><div class="bz-hint" id="bzUploadHint">Profilingizda ko‘rinadigan rasm yoki video tanlang.</div><div class="bz-media-tools"><button type="button" onclick="bzCheckMedia()">✦ Video sifatini tekshirish</button><span id="bzMediaCheckResult">Video tanlang, BRUZ mosligini tekshiradi.</span></div><div class="bz-upload-settings"><label>Joylash sifati<select id="bzUploadQuality"><option value="original">Asl sifat</option><option value="balanced">Tavsiya etilgan</option><option value="data">Kam internet sarfi</option></select></label><label>Kim ko‘rsin<select id="bzMediaAudience"><option value="public">Hamma ko‘rsin</option><option value="followers">Faqat obunachilar</option></select></label></div><div class="bz-upload-progress" id="bzUploadProgress" hidden><div class="bz-upload-progress-top"><b id="bzUploadProgressText">Yuklash tayyorlanmoqda…</b><button type="button" onclick="bzCancelUpload()">Bekor qilish</button></div><div class="bz-upload-track"><i id="bzUploadProgressBar"></i></div></div><textarea id="bzMediaCaption" rows="3" maxlength="1500" placeholder="Izoh yozing..."></textarea><button class="primary" id="bzPublishBtn" onclick="bzPublishMedia()">Joylash</button></div></div>
 <div class="bz-social-modal" id="bzCommentsModal"><div class="bz-social-sheet"><div class="bz-sheet-head"><h2>Izohlar</h2><button class="bz-close" onclick="document.getElementById('bzCommentsModal').classList.remove('open')">×</button></div><div id="bzCommentsList" class="bz-comments-list"></div><div class="bz-comment-compose"><textarea id="bzCommentInput" maxlength="500" rows="2" placeholder="Izohingizni yozing..."></textarea><button type="button" onclick="bzSendComment()" aria-label="Izoh yuborish">Yuborish</button></div></div></div>
 <div class="bz-social-modal" id="bzPostModal"><div class="bz-social-sheet"><div class="bz-sheet-head"><h2 id="bzPostTitle">Post</h2><button class="bz-close" onclick="document.getElementById('bzPostModal').classList.remove('open')">×</button></div><div id="bzPostBody"></div></div></div>
 <div class="bz-input-modal" id="bzInputModal"><div class="bz-input-card"><h3 id="bzInputTitle"></h3><input id="bzInputValue" maxlength="60"><div class="bz-input-actions"><button onclick="bzInputClose(false)">Bekor qilish</button><button class="save" onclick="bzInputClose(true)">Saqlash</button></div></div></div>
@@ -6520,8 +6520,8 @@ async function counts(ref){const [likes,comments,views]=await Promise.all(['like
 async function canSee(x){if(x.uid===uid()||x.audience==='public')return true;if(x.audience!=='followers')return false;try{return(await col('users').doc(uid()).collection('following').doc(x.uid).get()).exists}catch(e){return false}}
 function inputModal(title,value,cb){inputCallback=cb;$('bzInputTitle').textContent=title;$('bzInputValue').value=value||'';$('bzInputModal').classList.add('open');setTimeout(()=>$('bzInputValue').focus(),80)}
 window.bzInputClose=function(save){const v=$('bzInputValue').value.trim();$('bzInputModal').classList.remove('open');const cb=inputCallback;inputCallback=null;if(save&&cb)cb(v)};
-function resetComposer(){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=''}$('bzMediaFile').value='';$('bzMediaPick').classList.remove('has-preview');$('bzMediaPick').innerHTML='<span id="bzMediaPickText">＋ Rasm yoki video tanlang</span>';$('bzMediaCaption').value='';$('bzMediaCaption').readOnly=false;$('bzMediaAudience').style.display='';$('bzMediaFile').style.display='';$('bzPublishBtn').style.display='';$('bzPublishBtn').disabled=false;$('bzPublishBtn').textContent='Joylash'}
-window.bzOpenComposer=function(type){type=['story','post','reel'].includes(type)?type:'post';window.__bzSocialType=type;resetComposer();$('bzComposerTitle').textContent=type==='story'?'Yangi Story':type==='reel'?'Yangi Reel':'Yangi post';$('bzMediaFile').accept=type==='reel'?'video/*':'image/*,video/*';$('bzUploadHint').textContent=type==='story'?'Story 24 soatdan keyin yo‘qoladi. Rasm yoki video tanlang.':type==='reel'?'Reels uchun video tanlang.':'Post profilingizdagi galereyada ko‘rinadi.';$('bzSocialModal').classList.add('open')};
+function resetComposer(){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=''}$('bzMediaFile').value='';if($('bzAudioFile'))$('bzAudioFile').value='';if($('bzAudioName'))$('bzAudioName').textContent='Telefoningizdan qo‘shiq tanlang';$('bzMediaPick').classList.remove('has-preview');$('bzMediaPick').innerHTML='<span id="bzMediaPickText">＋ Rasm yoki video tanlang</span>';$('bzMediaCaption').value='';$('bzMediaCaption').readOnly=false;$('bzMediaAudience').style.display='';$('bzMediaFile').style.display='';$('bzPublishBtn').style.display='';$('bzPublishBtn').disabled=false;$('bzPublishBtn').textContent='Joylash'}
+window.bzOpenComposer=function(type){type=['story','post','reel'].includes(type)?type:'post';window.__bzSocialType=type;resetComposer();$('bzComposerTitle').textContent=type==='story'?'Yangi Story':type==='reel'?'Yangi Reel':'Yangi post';$('bzMediaFile').accept=type==='reel'?'video/*':'image/*,video/*';if($('bzAudioPicker'))$('bzAudioPicker').hidden=type!=='reel';$('bzUploadHint').textContent=type==='story'?'Story 24 soatdan keyin yo‘qoladi. Rasm yoki video tanlang.':type==='reel'?'Reels uchun video tanlang.':'Post profilingizdagi galereyada ko‘rinadi.';$('bzSocialModal').classList.add('open')};
 window.bzCloseComposer=function(){if(window.__bzUploadTask){toast('Yuklash tugashini kuting yoki bekor qiling.');return}$('bzSocialModal').classList.remove('open');resetComposer();const p=$('bzUploadProgress');if(p)p.hidden=true};
 $('bzMediaFile').addEventListener('change',()=>{const f=$('bzMediaFile').files?.[0];if(!f)return;if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(f);const isV=f.type.startsWith('video/');$('bzMediaPick').classList.add('has-preview');$('bzMediaPick').innerHTML=isV?`<video src="${previewUrl}" muted playsinline controls></video>`:`<img src="${previewUrl}" alt="Tanlangan rasm">`;});
 window.__bzUploadTask=null;
@@ -6647,6 +6647,18 @@ window.bzPublishMedia=async function(){
     });
     window.__bzUploadTask=null;
     const uploadedUrl=signData.publicUrl;
+    let audioTrack=null;
+    const audioFile=type==='reel'?$('bzAudioFile')?.files?.[0]:null;
+    if(audioFile){
+      if(!audioFile.type.startsWith('audio/'))throw new Error('Musiqa fayli audio formatida bo‘lishi kerak.');
+      if(audioFile.size>12*1024*1024)throw new Error('Musiqa fayli 12 MB dan kichik bo‘lsin.');
+      btn.textContent='Musiqa yuklanmoqda…';
+      const audioSignResponse=await fetch('https://bruz-psi.vercel.app/api/media',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({type:'audio',name:audioFile.name,mimeType:audioFile.type})});
+      const audioSign=await audioSignResponse.json().catch(()=>({}));
+      if(!audioSignResponse.ok||!audioSign.signedUrl||!audioSign.publicUrl)throw new Error(audioSign.error||'Musiqa uchun yuklash manzili olinmadi.');
+      await new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('PUT',audioSign.signedUrl);xhr.setRequestHeader('x-upsert','false');xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error('Musiqa yuklanmadi (HTTP '+xhr.status+').'));xhr.onerror=()=>reject(new Error('Musiqa yuklashda tarmoq xatosi.'));const body=new FormData();body.append('cacheControl','3600');body.append('',audioFile);xhr.send(body)});
+      audioTrack={audioUrl:audioSign.publicUrl,audioPath:audioSign.path,audioName:audioFile.name.replace(/\.[^.]+$/,'').slice(0,80)};
+    }
     const now=Date.now();
     const data={
       uid:user,ownerName:me.name,ownerUsername:me.username,ownerPhoto:me.photo,
@@ -6654,7 +6666,8 @@ window.bzPublishMedia=async function(){
       kind:type==='story'?'story':type==='reel'?'reel':'post',
       createdMs:now,updatedMs:now,allowComments:true,allowShare:true,
       quality,mediaWidth:check.width||null,mediaHeight:check.height||null,
-      mediaDuration:check.duration||null
+      mediaDuration:check.duration||null,
+      audioUrl:audioTrack?.audioUrl||'',audioPath:audioTrack?.audioPath||'',audioName:audioTrack?.audioName||''
     };
     if(type==='story'){data.expiresAt=now+86400000;data.storyStickers=Array.isArray(window.__bzStoryStickers)?window.__bzStoryStickers.slice(0,12):[];}
     await col(type==='story'?'stories':'posts').add(data);
@@ -8142,3 +8155,129 @@ const storyObserver=new MutationObserver(()=>{
 if($('bzStoryViewer'))storyObserver.observe($('bzStoryViewer'),{attributes:true,attributeFilter:['class']});
 })();
 </script>
+
+<style id="bruz-stage2-11-20">
+.bz-reels-idline{padding:0 16px 10px;color:var(--sub);font-size:12px}
+.bz-reels-idline b{color:var(--text);font-weight:700}
+.bz-reels-create-under{display:block!important;margin:0 16px 12px auto!important;min-height:40px!important;padding:9px 16px!important}
+.bz-reel-caption{bottom:7px!important;padding-bottom:env(safe-area-inset-bottom,0px)}
+.bz-reel-text a,.bz-reel-text .bz-tag{color:#48a5ff!important;text-decoration:none;font-weight:650}
+.bz-audio-picker{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:15px;background:var(--light);margin:8px 0}
+.bz-audio-picker[hidden]{display:none}
+.bz-audio-picker label{padding:9px 12px;border-radius:12px;background:var(--bz-ig-blue);color:white;font-weight:700;white-space:nowrap}
+.bz-audio-picker span{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
+.bz-reel-music{background:transparent!important;border:0!important;color:#fff!important;display:flex!important;align-items:center;gap:5px;flex-direction:column;font-size:22px!important}
+.bz-reel-music small{font-size:10px}
+.bz-music-panel{position:fixed;inset:0;z-index:21000;background:#0009;display:none;align-items:flex-end;justify-content:center}
+.bz-music-panel.open{display:flex}
+.bz-music-panel>div{width:min(100%,560px);max-height:72dvh;overflow:auto;background:var(--bg);color:var(--text);border-radius:24px 24px 0 0;padding:18px}
+.bz-story-comment{position:absolute;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:8;display:flex;gap:8px;align-items:center}
+.bz-story-comment[hidden]{display:none}
+.bz-story-comment input{flex:1;min-width:0;height:46px;border:1px solid #ffffff55;border-radius:999px;background:#171a20e8;color:#fff;padding:0 16px;font-size:15px;outline:none}
+.bz-story-comment button{height:44px;padding:0 17px;border:0;border-radius:999px;background:#1685ef;color:#fff;font-weight:700}
+.bz-story-actions{justify-content:flex-end!important;bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+.bz-story-actions button{width:44px;height:44px;min-width:44px;border-radius:50%!important;padding:0!important;display:grid;place-items:center;font-size:21px}
+.bz-avatar-crop{position:fixed;inset:0;z-index:25000;background:#000b;display:none;align-items:center;justify-content:center;padding:20px}
+.bz-avatar-crop.open{display:flex}
+.bz-avatar-crop-card{width:min(100%,420px);background:var(--bg);color:var(--text);border-radius:24px;padding:18px}
+.bz-avatar-crop-preview{width:min(72vw,280px);height:min(72vw,280px);margin:8px auto 18px;border-radius:50%;overflow:hidden;background:#111;display:grid;place-items:center}
+.bz-avatar-crop-preview img{width:100%;height:100%;object-fit:cover}
+.bz-avatar-crop-tools{display:flex;gap:8px;align-items:center}
+.bz-avatar-crop-tools input{flex:1;min-width:0}
+.bz-avatar-crop-actions{display:flex;gap:8px;margin-top:14px}
+.bz-avatar-crop-actions button{flex:1;border:0;border-radius:13px;padding:12px;background:var(--light);color:var(--text);font-weight:700}
+.bz-avatar-crop-actions .primary{background:#1685ef;color:white}
+</style>
+<div class="bz-avatar-crop" id="bzAvatarCrop"><div class="bz-avatar-crop-card"><h3 style="margin:0;text-align:center">Profil rasmini tahrirlash</h3><div class="bz-avatar-crop-preview"><img id="bzAvatarCropImage" alt="Profil rasmi"></div><div class="bz-avatar-crop-tools"><span>Kattalashtirish</span><input id="bzAvatarZoom" type="range" min="1" max="2.5" step=".05" value="1"></div><div class="bz-avatar-crop-actions"><button type="button" onclick="bzCancelAvatarCrop()">Bekor qilish</button><button type="button" class="primary" onclick="bzSaveAvatarCrop()">Saqlash</button></div></div></div>
+<div class="bz-music-panel" id="bzMusicPanel" onclick="if(event.target===this)this.classList.remove('open')"><div><div style="display:flex;justify-content:space-between;align-items:center"><b id="bzMusicTitle">Shu musiqadagi Reels</b><button type="button" onclick="document.getElementById('bzMusicPanel').classList.remove('open')">Yopish</button></div><div id="bzMusicList" style="padding-top:12px"></div></div></div>
+<script id="bruz-stage2-11-20-js">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const logo='bruz-logo.svg';
+function toast(t){if(typeof window.toast==='function')window.toast(t);else console.log(t)}
+// 18-19: square crop editor and BRUZ default avatar.
+let cropImage=null,cropZoom=1,cropObjectUrl='';
+window.onAvatarPhotoSelected=function(inp){
+ const file=inp.files&&inp.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){toast('Faqat rasm tanlang.');return}
+ if(cropObjectUrl)URL.revokeObjectURL(cropObjectUrl);
+ cropObjectUrl=URL.createObjectURL(file);cropImage=new Image();
+ cropImage.onload=()=>{$('bzAvatarCropImage').src=cropObjectUrl;$('bzAvatarZoom').value='1';cropZoom=1;$('bzAvatarCrop').classList.add('open')};
+ cropImage.onerror=()=>toast('Rasmni ochib bo‘lmadi.');
+ cropImage.src=cropObjectUrl;
+ inp.value='';
+};
+$('bzAvatarZoom')?.addEventListener('input',e=>{cropZoom=Number(e.target.value)||1;$('bzAvatarCropImage').style.transform='scale('+cropZoom+')'});
+window.bzCancelAvatarCrop=function(){$('bzAvatarCrop').classList.remove('open');if(cropObjectUrl)URL.revokeObjectURL(cropObjectUrl);cropObjectUrl='';cropImage=null};
+window.bzSaveAvatarCrop=function(){
+ if(!cropImage)return;
+ const size=512,canvas=document.createElement('canvas');canvas.width=canvas.height=size;
+ const ctx=canvas.getContext('2d');const scale=Math.max(size/cropImage.width,size/cropImage.height)*cropZoom;
+ const w=cropImage.width*scale,h=cropImage.height*scale;
+ ctx.drawImage(cropImage,(size-w)/2,(size-h)/2,w,h);
+ canvas.toBlob(blob=>{
+  if(!blob){toast('Rasmni saqlab bo‘lmadi.');return}
+  const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem('bruz_profile_photo',reader.result);$('bzAvatarCrop').classList.remove('open');if(cropObjectUrl)URL.revokeObjectURL(cropObjectUrl);cropObjectUrl='';cropImage=null;window.render?.();toast('Profil rasmi yangilandi')}catch(e){toast('Rasm juda katta. Boshqa rasm tanlang.')}};
+  reader.readAsDataURL(blob);
+ },'image/jpeg',.88);
+};
+// Show logo instead of a letter when no profile image exists.
+function patchAvatars(){
+ const account=document.querySelector('#content .avatar-upload-wrap .avatar');
+ if(account&&!document.querySelector('#content .avatar-upload-wrap .acc-avatar-img')){const img=document.createElement('img');img.className='acc-avatar-img';img.src=logo;img.alt='BRUZ';account.replaceWith(img)}
+ const setting=document.querySelector('.st-card .st-av');
+ if(setting&&!setting.querySelector('img'))setting.innerHTML='<img src="'+logo+'" alt="BRUZ">';
+}
+const oldRender=window.render;
+if(typeof oldRender==='function')window.render=function(){const r=oldRender.apply(this,arguments);setTimeout(patchAvatars,0);return r};
+window.addEventListener('load',patchAvatars);
+// 14: add a dedicated Reels and Story settings group to Settings home.
+function addSocialSettings(){
+ const page=document.querySelector('.st-page');if(!page||page.querySelector('.bz-social-settings-row'))return;
+ const group=document.createElement('div');group.className='st-group bz-social-settings-row';
+ group.innerHTML='<div class="st-row" role="button" tabindex="0"><span class="st-ic" style="background:#8b5cf6;color:#fff">▶</span><div class="st-txt"><div class="st-t">Reels va Story</div><div class="st-s">Avtomatik ijro, izohlar va maxfiylik</div></div><span class="chev">›</span></div>';
+ group.firstElementChild.onclick=openSocialSettings;
+ page.appendChild(group);
+}
+function openSocialSettings(){
+ const old=$('bzSocialSettingsModal');if(old)old.remove();
+ const modal=document.createElement('div');modal.id='bzSocialSettingsModal';modal.className='bz-music-panel open';
+ const values={autoplay:localStorage.getItem('bz_reels_autoplay')!=='0',comments:localStorage.getItem('bz_story_comments')!=='0',followers:localStorage.getItem('bz_story_followers')==='1'};
+ modal.innerHTML='<div><div style="display:flex;justify-content:space-between;align-items:center"><b>Reels va Story sozlamalari</b><button id="bzSocialSettingsClose">Yopish</button></div>'+[['autoplay','Reels avtomatik ijro etilsin'],['comments','Story izohlariga ruxsat'],['followers','Story faqat obunachilarga']].map(([k,l])=>'<label style="display:flex;align-items:center;justify-content:space-between;padding:16px 2px;border-bottom:1px solid var(--border)">'+l+'<input type="checkbox" data-setting="'+k+'" '+(values[k]?'checked':'')+'></label>').join('')+'</div>';
+ document.body.appendChild(modal);modal.querySelector('#bzSocialSettingsClose').onclick=()=>modal.remove();
+ modal.querySelectorAll('[data-setting]').forEach(i=>i.onchange=()=>localStorage.setItem(({autoplay:'bz_reels_autoplay',comments:'bz_story_comments',followers:'bz_story_followers'})[i.dataset.setting],i.checked?'1':'0'));
+}
+const observer=new MutationObserver(addSocialSettings);observer.observe(document.documentElement,{childList:true,subtree:true});addSocialSettings();
+// Music picker label.
+$('bzAudioFile')?.addEventListener('change',e=>{$('bzAudioName').textContent=e.target.files?.[0]?.name||'Telefoningizdan qo‘shiq tanlang'});
+// 15-17: Reels details and music button, with a feed of reels using the same audio.
+window.bzOpenMusicFeed=async function(name){
+ const panel=$('bzMusicPanel'),list=$('bzMusicList');$('bzMusicTitle').textContent=name||'Shu musiqadagi Reels';list.textContent='Yuklanmoqda…';panel.classList.add('open');
+ try{const snap=await firebase.firestore().collection('posts').where('kind','==','reel').limit(100).get();const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.audioName===name);
+ list.innerHTML=rows.length?rows.map(x=>'<button type="button" style="display:flex;width:100%;gap:10px;align-items:center;padding:12px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);text-align:left" onclick="document.getElementById(\'bzMusicPanel\').classList.remove(\'open\');window.bzLoadSocial?.()"><span>▶</span><span><b>'+esc(x.ownerUsername?'@'+x.ownerUsername:x.ownerName||'BRUZ')+'</b><small style="display:block;color:var(--sub)">'+esc(x.caption||'')+'</small></span></button>').join(''):'<div style="padding:20px;color:var(--sub)">Bu musiqada hali Reels yo‘q.</div>';
+ }catch(e){list.textContent='Musiqalar yuklanmadi: '+(e.code||e.message)}
+};
+async function decorateReels(){
+ const top=document.querySelector('.bz-reels-topbar');
+ if(top&&!top.dataset.stage2){top.dataset.stage2='1';const username=localStorage.getItem('bruz_profile_username')||'';const line=document.createElement('div');line.className='bz-reels-idline';line.innerHTML='ID: <b>@'+esc(username||'BRUZ')+'</b>';top.after(line);const add=top.querySelector('.bz-reels-create');if(add){add.textContent='＋ Reel joylash';add.classList.add('bz-reels-create-under');line.after(add)}}
+ document.querySelectorAll('.bz-reel').forEach(card=>{
+  const caption=card.querySelector('.bz-reel-text');if(caption&&!caption.dataset.tags){caption.dataset.tags='1';caption.innerHTML=esc(caption.textContent).replace(/(^|\s)(#[\p{L}\p{N}_]+)/gu,'$1<a class="bz-tag" href="#" onclick="event.preventDefault();window.bzOpenHashtag?.(this.textContent.slice(1))">$2</a>')}
+  const side=card.querySelector('.bz-reel-side');
+  if(side&&!side.querySelector('.bz-reel-music')){const name=card.dataset.audioName||card.querySelector('[data-audio-name]')?.dataset.audioName||'';const music=document.createElement('button');music.className='bz-reel-music';music.type='button';music.innerHTML='♫<small>Musiqa</small>';music.onclick=()=>window.bzOpenMusicFeed(name);side.appendChild(music)}
+  const author=card.querySelector('.bz-reel-author');if(author&&!author.dataset.profileBound){author.dataset.profileBound='1';const b=author.querySelector('b');b?.addEventListener('click',()=>author.querySelector('[data-profile]')?.click())}
+ });
+}
+window.bzOpenHashtag=function(tag){toast('#'+tag)};
+const oldLoad=window.bzLoadSocial;
+if(typeof oldLoad==='function')window.bzLoadSocial=async function(){const r=await oldLoad.apply(this,arguments);setTimeout(decorateReels,0);return r};
+// Story reply UI and quick actions, aligned to the supplied Instagram-style reference.
+const oldView=window.bzViewStory;
+if(typeof oldView==='function')window.bzViewStory=async function(){const r=await oldView.apply(this,arguments);setTimeout(()=>{
+ const actions=$('bzStoryActions');if(actions){actions.innerHTML='<button type="button" aria-label="Izoh" onclick="bzStoryCommentFocus()">▢</button><button type="button" aria-label="Layk" onclick="bzStoryLike?.(window.__bzActiveStory?.id)">♡</button><button type="button" aria-label="Ulashish" onclick="window.bzShareStory?.()">➤</button>'}
+ const bar=$('bzStoryCommentBar');if(bar)bar.hidden=true;
+},0);return r};
+})();
+</script>
+
