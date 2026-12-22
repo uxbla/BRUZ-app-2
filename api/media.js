@@ -46,18 +46,18 @@ module.exports = async function handler(req, res) {
     if (!firebaseUser?.localId) return reply(res, 401, { error: "Firebase user not found" });
 
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const type = ["post", "story", "reel"].includes(body.type) ? body.type : "";
+    const type = ["post", "story", "reel", "audio"].includes(body.type) ? body.type : "";
     const name = typeof body.name === "string" ? body.name.slice(0, 160) : "";
     const mimeType = typeof body.mimeType === "string" ? body.mimeType.toLowerCase().slice(0, 100) : "";
     if (!type) return reply(res, 400, { error: "Invalid media type" });
-    if (!mimeType.startsWith("image/") && !mimeType.startsWith("video/")) {
-      return reply(res, 400, { error: "Only image and video files are allowed" });
+    if (type === "audio" ? !mimeType.startsWith("audio/") : (!mimeType.startsWith("image/") && !mimeType.startsWith("video/"))) {
+      return reply(res, 400, { error: "Invalid media file type" });
     }
     if (type === "reel" && !mimeType.startsWith("video/")) {
       return reply(res, 400, { error: "Reels require a video" });
     }
 
-    const ext = (name.match(/\.([a-z0-9]{2,8})$/i)?.[1] || (mimeType.startsWith("video/") ? "mp4" : "jpg")).toLowerCase();
+    const ext = (name.match(/\.([a-z0-9]{2,8})$/i)?.[1] || (mimeType.startsWith("video/") ? "mp4" : mimeType.startsWith("audio/") ? "mp3" : "jpg")).toLowerCase();
     const safeExt = /^[a-z0-9]{2,8}$/.test(ext) ? ext : "bin";
     const random = require("crypto").randomBytes(12).toString("hex");
     const path = `${firebaseUser.localId}/${type}/${Date.now()}-${random}.${safeExt}`;
