@@ -7968,7 +7968,7 @@ function applyAvatarFallbacks(root){
  if(!root?.querySelectorAll)return;
  root.querySelectorAll('.avatar-upload-wrap .avatar,.bz-story-initial:not(.bz-add-story),.bz-reel-avatar-fallback').forEach(n=>{
   if(n.dataset.logoFallback)return;n.dataset.logoFallback='1';
-  if(n.classList.contains('avatar-upload-wrap')||n.closest('.avatar-upload-wrap'))return;
+  if(n.closest('.avatar-upload-wrap')){n.innerHTML='<img class="acc-avatar-img" src="'+logo+'" alt="BRUZ">';n.classList.remove('avatar');return}
   n.textContent='';n.style.background='url("'+logo+'") center/cover no-repeat';
  });
 }
@@ -8070,5 +8070,75 @@ document.addEventListener('DOMContentLoaded',()=>{addMusicPicker();applyAvatarFa
 window.addEventListener('load',()=>{addMusicPicker();enhanceReels();applyAvatarFallbacks(document)});
 const observer=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1){applyAvatarFallbacks(n);if(n.id==='bzReelsFeed'||n.querySelector?.('#bzReelsFeed'))enhanceReels();if(n.id==='content')addProfileControls(n)}})));
 observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+
+<script id="bruz-batch2-completion">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const baseSettings=window.renderSettings;
+if(typeof baseSettings==='function'&&!baseSettings.__bzSocialSettings){
+ const render=function(){const r=baseSettings.apply(this,arguments),host=document.querySelector('.st-page');if(host&&!host.querySelector('[data-bz-social-settings]')){const row=document.createElement('div');row.className='st-group';row.dataset.bzSocialSettings='1';row.innerHTML='<div class="st-row" role="button" tabindex="0"><div class="st-txt"><div class="st-t">Reels va Story sozlamalari</div><div class="st-s">Video, musiqa va Story javoblari</div></div><span class="chev">›</span></div>';row.firstElementChild.onclick=()=>window.settingsOpen('social');row.firstElementChild.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();window.settingsOpen('social')}};host.append(row)}return r};
+ render.__bzSocialSettings=true;window.renderSettings=render;
+}
+const oldSettingsOpen=window.settingsOpen;
+window.settingsOpen=function(key){
+ if(key!=='social')return oldSettingsOpen?.apply(this,arguments);
+ const c=$('content');if(!c)return;
+ const toggle=(id,label,desc,def)=>'<label class="st-row"><span class="st-txt"><span class="st-t">'+label+'</span><span class="st-s">'+desc+'</span></span><input type="checkbox" data-social-pref="'+id+'" '+((localStorage.getItem('bruz_social_'+id)??(def?'1':'0'))==='1'?'checked':'')+'></label>';
+ c.innerHTML='<div class="st-page"><div class="st-head"><button class="st-back" onclick="settingsHome()">‹</button><div class="st-title">Reels va Story sozlamalari</div></div><div class="st-group">'+toggle('autoplay','Videolar avtomatik ijro etilsin','Reels lentasida ko‘rinayotgan video o‘zi boshlanadi',true)+toggle('storyReplies','Story javoblariga ruxsat','Boshqalar Storyga xabar yuborishi mumkin',true)+toggle('storyLikes','Story layklari','Storyga layk qo‘yish imkoniyati',true)+toggle('musicAuto','Reels musiqasi','Reels bilan birga qo‘shilgan audio ijro etiladi',true)+'</div></div>';
+ c.querySelectorAll('[data-social-pref]').forEach(input=>input.onchange=()=>localStorage.setItem('bruz_social_'+input.dataset.socialPref,input.checked?'1':'0'));
+};
+const picker=$('bzReelMusicFile');
+if(picker){
+ const oldPublish=window.bzPublishMedia;
+ if(typeof oldPublish==='function'&&!oldPublish.__bzMusicUpload){
+  const publish=async function(){
+   const file=picker.files?.[0];let music=null;
+   if(file){
+    if(file.size>18*1024*1024){window.toast?.('Musiqa fayli 18 MB dan kichik bo‘lsin');return}
+    try{
+     const user=firebase.auth().currentUser;if(!user)throw new Error('Akkaunt topilmadi');
+     const path='reel-music/'+user.uid+'/'+Date.now()+'-'+file.name.replace(/[^\w.\-]/g,'_');
+     const snap=await firebase.storage().ref().child(path).put(file);
+     music={url:await snap.ref.getDownloadURL(),name:file.name.slice(0,80),path};
+    }catch(e){window.toast?.('Musiqa yuklanmadi: '+(e.code||e.message));return}
+   }
+   const before=Date.now();const result=await oldPublish.apply(this,arguments);
+   if(music){
+    try{
+     const user=firebase.auth().currentUser,db=firebase.firestore();
+     const snap=await db.collection('posts').where('uid','==',user.uid).orderBy('createdMs','desc').limit(5).get();
+     const post=snap.docs.find(d=>d.data().kind==='reel'&&(d.data().createdMs||0)>=before-5000);
+     if(post)await post.ref.update({musicUrl:music.url,musicName:music.name,musicPath:music.path});
+     window.toast?.('Video musiqasi biriktirildi');
+    }catch(e){window.toast?.('Video joylandi, lekin musiqa biriktirilmadi')}
+   }
+   return result;
+  };
+  publish.__bzMusicUpload=true;window.bzPublishMedia=publish;
+ }
+}
+document.addEventListener('play',async e=>{
+ const v=e.target;if(!(v instanceof HTMLVideoElement)||!v.closest('.bz-reel')||v.dataset.bzMusicBound)return;
+ v.dataset.bzMusicBound='1';
+ try{
+  const snap=await firebase.firestore().collection('posts').doc(v.dataset.reel).get();
+  const x=snap.exists?snap.data():{};if(!x.musicUrl)return;
+  const card=v.closest('.bz-reel'),audio=new Audio(x.musicUrl);audio.className='bz-reel-track';audio.dataset.name=x.musicName||'Musiqa';audio.preload='auto';card.append(audio);
+  const sync=()=>{try{audio.currentTime=v.currentTime}catch(_){}audio.play().catch(()=>{})};
+  v.addEventListener('play',sync);v.addEventListener('pause',()=>audio.pause());v.addEventListener('seeking',()=>{try{audio.currentTime=v.currentTime}catch(_){}});
+  if(localStorage.getItem('bruz_social_musicAuto')!=='0')sync();
+  const button=card.querySelector('.bz-reel-music');if(button){button.hidden=false;button.textContent='♫ '+(x.musicName||'Musiqa');button.onclick=()=>{const modal=document.createElement('div');modal.className='bz-input-modal open';modal.innerHTML='<div class="bz-input-card"><h3>'+esc(x.musicName||'Reels musiqasi')+'</h3><p>Ushbu videoga biriktirilgan audio.</p><div class="bz-input-actions"><button class="save">Yopish</button></div></div>';modal.querySelector('button').onclick=()=>modal.remove();document.body.append(modal)}}
+ }catch(err){console.warn('Reel music load failed',err)}
+},{capture:true});
+const storyObserver=new MutationObserver(()=>{
+ const bar=$('bzStoryViewer')?.querySelector('.bz-story-reply-ui');
+ if(bar&&$('bzStoryViewer').classList.contains('open'))bar.style.display=localStorage.getItem('bruz_social_storyReplies')==='0'?'none':'flex';
+});
+if($('bzStoryViewer'))storyObserver.observe($('bzStoryViewer'),{attributes:true,attributeFilter:['class']});
 })();
 </script>
