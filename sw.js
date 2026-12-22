@@ -1,12 +1,13 @@
 'use strict';
 
 const CACHE_PREFIX = 'bruz-app-2-';
-const CACHE_NAME = CACHE_PREFIX + 'v6';
+const CACHE_NAME = CACHE_PREFIX + 'v7';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './bruz-logo.svg'
+  './bruz-logo.svg',
+  './icon-192.png'
 ];
 
 self.addEventListener('install', event => {
