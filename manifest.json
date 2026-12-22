@@ -9,7 +9,7 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "bruz-logo.svg?v=10",
+      "src": "bruz-icon-512.svg?v=10",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
