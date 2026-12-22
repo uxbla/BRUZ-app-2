@@ -21,11 +21,11 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="BRUZ: o'zbekcha messenjer va AI yordamchi">
 <meta name="twitter:description" content="BRUZ messaging app and AI chat application in Uzbek.">
-<link rel="apple-touch-icon" href="icon-192.png?v=9">
+<link rel="apple-touch-icon" href="bruz-logo.svg?v=10">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"BRUZ","alternateName":"BRUZ messaging app","applicationCategory":"CommunicationApplication","operatingSystem":"Android, Web","inLanguage":["uz","ru","en"],"description":"BRUZ - o'zbek tilidagi messenjer: guruh, kanal, ovozli va video qo'ng'iroq va AI yordamchi (AI chat application in Uzbek).","url":"https://uxbla.github.io/BRUZ-app-2/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Baxtbek Rozmetov"}}</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="icon-192.png?v=9">
+<link rel="icon" type="image/svg+xml" href="bruz-logo.svg?v=10">
 <style>
 :root {
   --reg-bg-color: #ffffff;
@@ -1230,9 +1230,9 @@ a, a:visited{color:#0a84ff!important;text-decoration:underline;text-underline-of
 <style id="bruz-install-banner-style">
 #bruzInstallBanner{position:fixed;z-index:99999;top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;right:12px;max-width:620px;margin:auto;padding:11px 13px;border:1px solid #3478f655;border-radius:17px;background:rgba(13,19,35,.96);color:#fff;box-shadow:0 12px 35px #0005;display:none;align-items:center;gap:10px;font:600 13px system-ui}
 #bruzInstallBanner.show{display:flex}#bruzInstallBanner .bi-copy{flex:1;min-width:0}#bruzInstallBanner small{display:block;color:#aab8d3;font-size:11px;font-weight:500;margin-top:2px}
-#bruzInstallBtn{border:0;border-radius:12px;padding:10px 13px;background:#2478f5;color:#fff;font-weight:800;white-space:nowrap}
+#bruzInstallBtn{border:0;border-radius:12px;padding:11px 15px;background:#2478f5;color:#fff;font-weight:800;white-space:nowrap;min-height:44px}#bruzInstallCancel{width:34px;height:34px;flex:0 0 34px;border:1px solid #ffffff30;border-radius:50%;background:#ffffff12;color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}#bruzInstallBanner{box-sizing:border-box}
 </style></head>
-<body><div id="bruzInstallBanner"><div class="bi-copy">BRUZ ilovasini o‘rnating<small id="bruzInstallHint">Telefoningizga o‘rnatish</small></div><button id="bruzInstallBtn" type="button">↓ Yuklab olish</button></div>
+<body><div id="bruzInstallBanner"><div class="bi-copy">BRUZ ilovasini o‘rnating<small id="bruzInstallHint">Telefoningizga o‘rnatish</small></div><button id="bruzInstallBtn" type="button">↓ Yuklab olish</button><button id="bruzInstallCancel" type="button" aria-label="Yopish">×</button></div>
 <noscript>
 <main style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:720px;margin:24px auto;padding:0 18px;line-height:1.6;color:#172033">
 <h1>BRUZ: o'zbekcha messenjer va AI yordamchi</h1>
@@ -4322,7 +4322,7 @@ window.alert = function (msg) {
   SECTIONS.about = function(){
     return head('Ilova haqida') +
       group(
-        row({title:'Versiya', value:'BRUZ 1.2'}) +
+        row({title:'Versiya', value:'BRUZ 1.0'}) +
         row({title:'Ilovani yangilash', sub:'Eng so‘nggi versiyani yuklash', click:'bruzUpdateApp()', chev:true})
       ) +
       group(
@@ -7005,32 +7005,25 @@ document.addEventListener('keydown',event=>{
 </script>
 <script id="bruz-install-flow">
 (function(){
- let deferred=null,installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
- const bar=document.getElementById('bruzInstallBanner'),btn=document.getElementById('bruzInstallBtn'),hint=document.getElementById('bruzInstallHint');
+ 'use strict';
+ let deferred=null,installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true,timer=null;
+ const bar=document.getElementById('bruzInstallBanner'),btn=document.getElementById('bruzInstallBtn'),cancel=document.getElementById('bruzInstallCancel'),hint=document.getElementById('bruzInstallHint');
  if(!bar||!btn)return;
- function hide(){bar.classList.remove('show')}
- function show(){if(!installed)bar.classList.add('show')}
+ function hide(){bar.classList.remove('show');if(timer){clearTimeout(timer);timer=null}}
+ function show(){if(installed)return;bar.classList.add('show');if(timer)clearTimeout(timer);timer=setTimeout(hide,5000)}
  if(installed){hide();return}
  show();
- window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;hint.textContent='Bir bosishda telefoningizga o‘rnating';show()});
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(hint)hint.textContent='Bir bosishda telefoningizga o‘rnating';show()});
+ cancel?.addEventListener('click',hide);
  btn.addEventListener('click',async function(){
   if(deferred){
-   deferred.prompt();
-   try{const choice=await deferred.userChoice;if(choice&&choice.outcome==='accepted')hint.textContent='O‘rnatish boshlandi';}catch(e){}
-   deferred=null;
-  }else{
-   hint.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?'Safari: Ulashish → Add to Home Screen':'Brauzer menyusi ⋮ → Ilovani o‘rnatish yoki Bosh ekranga qo‘shish';
-  }
+   const promptEvent=deferred;deferred=null;
+   try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice&&choice.outcome==='accepted'){if(hint)hint.textContent='O‘rnatish boshlandi';hide()}else show()}catch(e){if(hint)hint.textContent='O‘rnatish hozircha mavjud emas'}
+  }else{if(hint)hint.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?'Safari orqali o‘rnatish qo‘llanadi':'Bu brauzer hozir avtomatik o‘rnatishni taklif qilmadi';show()}
  });
  window.addEventListener('appinstalled',async function(){
   installed=true;hide();
-  try{
-   if(window.db&&window.firebase){
-    const auth=firebase.auth();
-    if(!auth.currentUser)await auth.signInAnonymously();
-    await db.collection('appMetrics').doc('downloads').set({count:firebase.firestore.FieldValue.increment(1),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-   }
-  }catch(e){console.warn('BRUZ install count could not be saved',e)}
+  try{if(window.db&&window.firebase){const auth=firebase.auth();if(!auth.currentUser)await auth.signInAnonymously();await db.collection('appMetrics').doc('downloads').set({count:firebase.firestore.FieldValue.increment(1),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}}catch(e){console.warn('BRUZ install count could not be saved',e)}
  });
  window.matchMedia('(display-mode: standalone)').addEventListener?.('change',e=>{if(e.matches){installed=true;hide()}});
 })();
