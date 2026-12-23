@@ -27,7 +27,7 @@ jobs:
           java-version: '21'
 
       - name: Restore stable Android debug signing key
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ~/.android/debug.keystore
           key: bruz-android-debug-keystore-v1
@@ -39,6 +39,12 @@ jobs:
             keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
           keytool -list -v -keystore "$HOME/.android/debug.keystore" -alias androiddebugkey -storepass android | grep -E "SHA1:|SHA-1:"
+
+      - name: Save stable Android debug signing key
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: bruz-android-debug-keystore-v1
 
       - name: Install Android SDK packages
         run: |
