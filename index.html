@@ -7112,7 +7112,21 @@ document.addEventListener('timeupdate',e=>{const v=e.target;if(!v.matches('.bz-r
 document.addEventListener('click',e=>{const v=e.target.closest('.bz-reel video');if(!v)return;if(v.paused){v.play().catch(()=>{});}else v.pause();},true);
 })();
 </script>
-<script src="./native-google-auth.bundle.js"></script>
+<script>
+(function () {
+  try {
+    var cap = window.Capacitor;
+    if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform()) {
+      var script = document.createElement('script');
+      script.src = './native-google-auth.bundle.js';
+      script.async = false;
+      document.body.appendChild(script);
+    }
+  } catch (e) {
+    console.warn('BRUZ native Google sign-in loader:', e);
+  }
+})();
+</script>
 </body>
 </html>
 <style id="bruz-reels-final-alignment-v5">
