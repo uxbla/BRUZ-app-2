@@ -66,11 +66,14 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Rename APK for direct download
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk BRUZ.apk
+
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: bruz-android-${{ github.run_number }}
           name: BRUZ Android ${{ github.run_number }}
           make_latest: true
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          files: BRUZ.apk
           fail_on_unmatched_files: true
