@@ -7029,26 +7029,27 @@ document.addEventListener('keydown',event=>{
 <script id="bruz-install-flow">
 (function(){
  'use strict';
- let deferred=null,installed=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true,timer=null;
- const bar=document.getElementById('bruzInstallBanner'),btn=document.getElementById('bruzInstallBtn'),cancel=document.getElementById('bruzInstallCancel'),hint=document.getElementById('bruzInstallHint');
+ const bar=document.getElementById('bruzInstallBanner');
+ const btn=document.getElementById('bruzInstallBtn');
+ const cancel=document.getElementById('bruzInstallCancel');
+ const hint=document.getElementById('bruzInstallHint');
+ const apkUrl='https://github.com/uxbla/BRUZ-app-2/releases/latest/download/BRUZ.apk';
+ const nativeApp=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform())||(/Android/i.test(navigator.userAgent)&&/; wv\)/i.test(navigator.userAgent));
  if(!bar||!btn)return;
+ let timer=null;
  function hide(){bar.classList.remove('show');if(timer){clearTimeout(timer);timer=null}}
- function show(){if(installed)return;bar.classList.add('show');if(timer)clearTimeout(timer);timer=setTimeout(hide,5000)}
- if(installed){hide();return}
+ function show(){if(nativeApp)return;bar.classList.add('show');if(timer)clearTimeout(timer);timer=setTimeout(hide,5000)}
+ if(nativeApp){hide();return}
+ if(hint)hint.textContent='Android ilovasini APK shaklida yuklab oling';
+ btn.textContent='↓ APK yuklab olish';
  show();
- window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(hint)hint.textContent='Bir bosishda telefoningizga o‘rnating';show()});
  cancel?.addEventListener('click',hide);
- btn.addEventListener('click',async function(){
-  if(deferred){
-   const promptEvent=deferred;deferred=null;
-   try{await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice&&choice.outcome==='accepted'){if(hint)hint.textContent='O‘rnatish boshlandi';hide()}else show()}catch(e){if(hint)hint.textContent='O‘rnatish hozircha mavjud emas'}
-  }else{if(hint)hint.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?'Safari orqali o‘rnatish qo‘llanadi':'Bu brauzer hozir avtomatik o‘rnatishni taklif qilmadi';show()}
+ btn.addEventListener('click',function(){
+  btn.disabled=true;
+  if(hint)hint.textContent='BRUZ APK yuklab olinmoqda…';
+  window.location.href=apkUrl;
+  setTimeout(()=>{btn.disabled=false;if(hint)hint.textContent='Yuklash boshlanmasa, yana bosing'},2500);
  });
- window.addEventListener('appinstalled',async function(){
-  installed=true;hide();
-  try{if(window.db&&window.firebase){const auth=firebase.auth();if(!auth.currentUser)await auth.signInAnonymously();await db.collection('appMetrics').doc('downloads').set({count:firebase.firestore.FieldValue.increment(1),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}}catch(e){console.warn('BRUZ install count could not be saved',e)}
- });
- window.matchMedia('(display-mode: standalone)').addEventListener?.('change',e=>{if(e.matches){installed=true;hide()}});
 })();
 </script><style id="bruz-social-editor-v21">
 #bzStoryOptions,#bzReelOptions{margin:10px 0;padding:13px;border:1px solid var(--border);border-radius:16px;background:var(--light)}
