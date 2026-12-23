@@ -1,0 +1,8 @@
+{
+  "appId": "uz.bruz.app",
+  "appName": "BRUZ",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
