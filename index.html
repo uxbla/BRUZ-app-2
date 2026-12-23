@@ -3508,6 +3508,9 @@ window.alert = function (msg) {
     return e;
   }
   async function googleAuth(mode) {
+    if (window.bruzNativeGoogleAuth && window.bruzNativeGoogleAuth.isNative) {
+      return await window.bruzNativeGoogleAuth.signIn();
+    }
     if (!oauthOriginSupported()) throw localOAuthError();
     if (typeof firebase === 'undefined' || !firebase.auth) { var e0 = new Error('no-firebase'); e0.code = 'auth/network-request-failed'; throw e0; }
     var provider = new firebase.auth.GoogleAuthProvider();
@@ -3590,6 +3593,7 @@ window.alert = function (msg) {
     finally { if (btn) btn.disabled = false; }
   };
   window.googleSwitch = async function () {
+    try { if (window.bruzNativeGoogleAuth && window.bruzNativeGoogleAuth.isNative) await window.bruzNativeGoogleAuth.signOut(); } catch (e) {}
     try { if (typeof firebase !== 'undefined' && firebase.auth) await firebase.auth().signOut(); } catch (e) {}
     window.bruzGoogleUser = null;
     var acc = document.getElementById('google-acc'); if (acc) acc.style.display = 'none';
@@ -3651,6 +3655,7 @@ window.alert = function (msg) {
 
   window.signOutBruz = async function () {
     if (!confirm('Akkauntdan chiqmoqchimisiz?')) return;
+    try { if (window.bruzNativeGoogleAuth && window.bruzNativeGoogleAuth.isNative) await window.bruzNativeGoogleAuth.signOut(); } catch (e) {}
     try { if (typeof firebase !== 'undefined' && firebase.auth) await firebase.auth().signOut(); } catch (e) {}
     ['bruz_registered', 'bruz_profile_name', 'bruz_profile_phone', 'bruz_profile_photo', 'bruz_google_uid', 'bruz_google_email', 'bruz_pin', 'bruz_cleared_at', 'bruz_real_v1'].forEach(function (k) { localStorage.removeItem(k); });
     Object.keys(localStorage).forEach(function (k) { if (k.indexOf('bruz_local_') === 0) localStorage.removeItem(k); });
@@ -7106,7 +7111,9 @@ document.addEventListener('play',e=>{const v=e.target;if(!v.matches('.bz-reel vi
 document.addEventListener('timeupdate',e=>{const v=e.target;if(!v.matches('.bz-reel video'))return;const w=watch.get(v);if(!w)return;const sec=Math.floor((Date.now()-w.start)/1000);if(sec>=5&&sec-w.last>=5){w.last=sec;try{const x=JSON.parse(localStorage.getItem('bruz_reel_interest')||'{}');x[v.dataset.reel]=Math.min(20,Number(x[v.dataset.reel]||0)+1);localStorage.setItem('bruz_reel_interest',JSON.stringify(x))}catch(_){} }},true);
 document.addEventListener('click',e=>{const v=e.target.closest('.bz-reel video');if(!v)return;if(v.paused){v.play().catch(()=>{});}else v.pause();},true);
 })();
-</script></body>
+</script>
+<script src="./native-google-auth.bundle.js"></script>
+</body>
 </html>
 <style id="bruz-reels-final-alignment-v5">
 /* Keep the Reel caption and its actions above the fixed bottom navigation. */
