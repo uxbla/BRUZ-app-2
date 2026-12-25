@@ -7133,7 +7133,7 @@ document.addEventListener('click',e=>{const v=e.target.closest('.bz-reel video')
 /* Profile: remove the extra floating plus control. */
 #content .bz-profile-plus{display:none!important}
 /* Story/Reels preferences belong only in the main Settings page. */
-#bzStoryOptions,#bzReelOptions,.bz-social-settings-row,#bzSocialSettingsModal{display:none!important}
+#bzSocialSettingsModal,.bz-social-settings-row{display:none!important}
 #content .bz-profile-avatar-ring .bz-profile-initial,
 .bz-profile-head .fallback{
  background:#fff url("bruz-default-avatar.svg") center/cover no-repeat!important;
@@ -7145,7 +7145,7 @@ document.addEventListener('click',e=>{const v=e.target.closest('.bz-reel video')
 (function(){
  'use strict';
  const cleanSocialSettings=()=>{
-  document.querySelectorAll('.bz-social-settings-row,#bzSocialSettingsModal,#bzStoryOptions,#bzReelOptions').forEach(el=>el.remove());
+  document.querySelectorAll('.bz-social-settings-row,#bzSocialSettingsModal').forEach(el=>el.remove());
   const settings=document.querySelector('.st-page');
   if(settings){
    const rows=[...settings.querySelectorAll('[data-bz-social-settings]')];
