@@ -7152,6 +7152,7 @@ document.addEventListener('click',e=>{const v=e.target.closest('.bz-reel video')
    rows.slice(1).forEach(el=>el.remove());
   }
   document.querySelectorAll('#content .bz-profile-plus').forEach(el=>el.remove());
+  if(!localStorage.getItem('bruz_profile_photo'))document.querySelectorAll('.avatar-upload-wrap img.acc-avatar-img,.st-card .st-av img').forEach(img=>{img.src='bruz-default-avatar.svg'});
   document.querySelectorAll('.bz-profile-avatar-ring .bz-profile-initial,.bz-profile-head .fallback').forEach(el=>{
    if(el.tagName==='IMG')return;
    const img=document.createElement('img');img.src='bruz-default-avatar.svg';img.alt='Profil rasmi';img.className=el.className;el.replaceWith(img);
