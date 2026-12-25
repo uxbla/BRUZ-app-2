@@ -69,7 +69,7 @@ jobs:
 
       - name: Apply adaptive BRUZ launcher icon and app label
         run: |
-          sed -i 's/<string name="app_name">.*<\\/string>/<string name="app_name">BRUZ<\\/string>/' android/app/src/main/res/values/strings.xml
+          sed -i 's#<string name="app_name">.*</string>#<string name="app_name">BRUZ</string>#' android/app/src/main/res/values/strings.xml
           mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/drawable android/app/src/main/res/values
           python3 -m pip install --quiet Pillow cairosvg
           python3 - <<'PY'
