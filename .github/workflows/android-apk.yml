@@ -79,11 +79,13 @@ jobs:
           </shape>
           EOF
           mkdir -p android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
-          python3 -m pip install --quiet Pillow
+          python3 -m pip install --quiet Pillow cairosvg
           python3 - <<'PY'
           from PIL import Image
           from pathlib import Path
-          source = Image.open("icon-192.png").convert("RGBA")
+          import cairosvg
+          cairosvg.svg2png(url="bruz-logo.svg", write_to="bruz-launcher.png", output_width=512, output_height=512)
+          source = Image.open("bruz-launcher.png").convert("RGBA")
           sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
           for density, size in sizes.items():
               target = source.resize((size, size), Image.Resampling.LANCZOS)
