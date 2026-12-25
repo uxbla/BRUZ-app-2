@@ -7043,7 +7043,7 @@ document.addEventListener('keydown',event=>{
  const ua=navigator.userAgent||'';
  const nativeApp=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform())
   ||location.hostname==='localhost'||location.protocol==='capacitor:'
-  ||(/Android/i.test(ua)&&(/\\bwv\\b/i.test(ua)||/Version\\/[\\d.]+.*Chrome\\//i.test(ua)))
+  ||(/Android/i.test(ua)&&(/\bwv\b/i.test(ua)||/Version\/[\d.]+.*Chrome\//i.test(ua)))
   ||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  if(!bar||!btn)return;
  let timer=null;
