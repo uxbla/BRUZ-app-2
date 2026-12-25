@@ -9,10 +9,17 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "bruz-logo.svg?v=3",
+      "src": "bruz-app-icon.svg?v=34",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "play",
+      "id": "uz.bruz.app"
+    }
+  ],
+  "prefer_related_applications": false
 }

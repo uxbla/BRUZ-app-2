@@ -67,35 +67,42 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
-      - name: Apply BRUZ app label and icon
+      - name: Apply adaptive BRUZ launcher icon and app label
         run: |
-          sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">BRUZ<\/string>/' android/app/src/main/res/values/strings.xml
-          mkdir -p android/app/src/main/res/drawable
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          cat > android/app/src/main/res/drawable/ic_launcher_background.xml <<'EOF'
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-            <solid android:color="#064DEB"/>
-          </shape>
-          EOF
-          mkdir -p android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
+          sed -i 's/<string name="app_name">.*<\\/string>/<string name="app_name">BRUZ<\\/string>/' android/app/src/main/res/values/strings.xml
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/drawable android/app/src/main/res/values
           python3 -m pip install --quiet Pillow cairosvg
           python3 - <<'PY'
-          from PIL import Image
           from pathlib import Path
+          import xml.etree.ElementTree as ET
           import cairosvg
-          cairosvg.svg2png(url="bruz-logo.svg", write_to="bruz-launcher.png", output_width=512, output_height=512)
-          Image.open("bruz-launcher.png").save("android/app/src/main/res/drawable/bruz_launcher.png")
-          source = Image.open("bruz-launcher.png").convert("RGBA")
-          sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
-          for density, size in sizes.items():
-              target = source.resize((size, size), Image.Resampling.LANCZOS)
-              folder = Path(f"android/app/src/main/res/mipmap-{density}")
-              folder.mkdir(parents=True, exist_ok=True)
-              target.save(folder / "ic_launcher.png", optimize=True)
-              target.save(folder / "ic_launcher_round.png", optimize=True)
+          from PIL import Image
+          import io
+          src = ET.parse("bruz-app-icon.svg").getroot()
+          ns = {"s":"http://www.w3.org/2000/svg"}
+          paths = [p for p in src.findall("s:path", ns) if p.attrib.get("fill") == "#fff"]
+          if not paths:
+              raise SystemExit("BRUZ B foreground path topilmadi")
+          d = paths[-1].attrib["d"]
+          fg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="{d}" transform="translate(51.2 51.2) scale(.8)" fill="#fff" fill-rule="evenodd"/></svg>'
+          cairosvg.svg2png(bytestring=fg.encode(), write_to="bruz-foreground.png", output_width=432, output_height=432)
+          cairosvg.svg2png(url="bruz-app-icon.svg", write_to="bruz-full-icon.png", output_width=512, output_height=512)
+          Path("android/app/src/main/res/drawable/bruz_launcher_foreground.png").write_bytes(Path("bruz-foreground.png").read_bytes())
+          Path("android/app/src/main/res/drawable/bruz_launcher.png").write_bytes(Path("bruz-full-icon.png").read_bytes())
+          Path("android/app/src/main/res/values/colors.xml").write_text('''<resources><color name="bruz_icon_background">#0647F5</color></resources>''')
+          adaptive = '''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/bruz_icon_background"/><foreground android:drawable="@drawable/bruz_launcher_foreground"/></adaptive-icon>'''
+          Path("android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml").write_text(adaptive)
+          Path("android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml").write_text(adaptive)
+          sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
+          source = Image.open("bruz-full-icon.png").convert("RGBA")
+          for density,size in sizes.items():
+              folder=Path(f"android/app/src/main/res/mipmap-{density}")
+              folder.mkdir(parents=True,exist_ok=True)
+              target=source.resize((size,size),Image.Resampling.LANCZOS)
+              target.save(folder/"ic_launcher.png",optimize=True)
+              target.save(folder/"ic_launcher_round.png",optimize=True)
+          print("Adaptive launcher icon and round legacy icons generated.")
           PY
-          sed -i 's#@mipmap/ic_launcher#@mipmap/ic_launcher#g' android/app/src/main/AndroidManifest.xml
-
       - name: Build installable APK
         working-directory: android
         run: |

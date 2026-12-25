@@ -7040,12 +7040,16 @@ document.addEventListener('keydown',event=>{
  const cancel=document.getElementById('bruzInstallCancel');
  const hint=document.getElementById('bruzInstallHint');
  const apkUrl='https://github.com/uxbla/BRUZ-app-2/releases/latest/download/BRUZ.apk';
- const nativeApp=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform())||(/Android/i.test(navigator.userAgent)&&/; wv\)/i.test(navigator.userAgent));
+ const ua=navigator.userAgent||'';
+ const nativeApp=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform())
+  ||location.hostname==='localhost'||location.protocol==='capacitor:'
+  ||(/Android/i.test(ua)&&(/\\bwv\\b/i.test(ua)||/Version\\/[\\d.]+.*Chrome\\//i.test(ua)))
+  ||window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  if(!bar||!btn)return;
  let timer=null;
  function hide(){bar.classList.remove('show');if(timer){clearTimeout(timer);timer=null}}
  function show(){if(nativeApp)return;bar.classList.add('show');if(timer)clearTimeout(timer);timer=setTimeout(hide,5000)}
- if(nativeApp){hide();return}
+ if(nativeApp){bar.remove();return}
  if(hint)hint.textContent='Android ilovasini APK shaklida yuklab oling';
  btn.textContent='↓ APK yuklab olish';
  show();
