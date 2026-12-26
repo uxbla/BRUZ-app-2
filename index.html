@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="uz" translate="no" class="notranslate">
 <head>
+<script id="bruz-dom-work-throttle">
+(function(){
+  var pending = Object.create(null);
+  window.__bruzScheduleDomTask = function(key, task, delay){
+    if (pending[key]) return;
+    pending[key] = setTimeout(function(){
+      pending[key] = 0;
+      try { task(); } catch (error) { console.error('[BRUZ DOM task]', key, error); }
+    }, typeof delay === 'number' ? delay : 120);
+  };
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2802,7 +2815,7 @@ window.alert = function (msg) {
     try { walk(); document.documentElement.setAttribute('lang', curLang()); } catch (e) {}
     if (obs) obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
-  function schedule() { if (!pending) { pending = true; setTimeout(run, 20); } }
+  function schedule() { if (!pending) { pending = true; setTimeout(run, 120); } }
   obs = new MutationObserver(schedule);
   window.bruzTranslate = run;
   run();
@@ -7162,7 +7175,7 @@ document.addEventListener('click',e=>{const v=e.target.closest('.bz-reel video')
    const img=document.createElement('img');img.src='bruz-default-avatar.svg';img.alt='Profil rasmi';img.className=el.className;el.replaceWith(img);
   });
  };
- const obs=new MutationObserver(cleanSocialSettings);
+ const obs=new MutationObserver(()=>window.__bruzScheduleDomTask('social-cleanup',cleanSocialSettings,120));
  obs.observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('DOMContentLoaded',cleanSocialSettings);
  window.addEventListener('load',cleanSocialSettings);
@@ -7242,7 +7255,7 @@ function addStickerTools(){const caption=$('bzMediaCaption');if(!caption||$('bzS
 document.addEventListener('click',e=>{if(e.target.closest('[onclick*="bzOpenComposer"]'))setTimeout(addStickerTools,0)});
 const oldOpen=window.bzOpenComposer;if(typeof oldOpen==='function')window.bzOpenComposer=function(t){const r=oldOpen(t);setTimeout(addStickerTools,0);return r};
 window.bzDownloadVideo=async function(id){try{const d=await postRef(id).get();if(!d.exists)throw new Error('Video topilmadi');const x=d.data();if(x.mediaType!=='video'||!x.mediaUrl)throw new Error('Video manzili topilmadi');notify('Video yuklab olinmoqda…');const res=await fetch(x.mediaUrl);if(!res.ok)throw new Error('Video serverdan olinmadi (HTTP '+res.status+')');const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bruz-video-'+id+'.mp4';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);notify('Video saqlash boshlandi')}catch(e){notify('Videoni saqlab bo‘lmadi: '+(e.message||e))}};
-const observer=new MutationObserver(()=>{document.querySelectorAll('.bz-reel').forEach(card=>{const caption=card.querySelector('.bz-reel-caption');if(!caption||caption.dataset.bzPatched)return;const name=caption.querySelector('b'),follow=caption.querySelector('button[onclick*="bzFollow"]');if(name&&follow&&!caption.querySelector('.bz-reel-author')){const row=document.createElement('div');row.className='bz-reel-author';name.parentNode.insertBefore(row,name);row.appendChild(name);row.appendChild(follow)}const id=card.querySelector('video')?.dataset.reel;if(id&&!card.querySelector('.bz-download-video')){const b=document.createElement('button');b.className='bz-download-video';b.type='button';b.textContent='↓';b.title='Videoni telefonga saqlash';b.setAttribute('aria-label','Videoni telefonga saqlash');b.onclick=()=>window.bzDownloadVideo(id);const side=card.querySelector('.bz-reel-side');if(side)side.appendChild(b)}caption.dataset.bzPatched='1'})});
+const observer=new MutationObserver(()=>window.__bruzScheduleDomTask('reels-caption-patch',()=>{document.querySelectorAll('.bz-reel').forEach(card=>{const caption=card.querySelector('.bz-reel-caption');if(!caption||caption.dataset.bzPatched)return;const name=caption.querySelector('b'),follow=caption.querySelector('button[onclick*="bzFollow"]');if(name&&follow&&!caption.querySelector('.bz-reel-author')){const row=document.createElement('div');row.className='bz-reel-author';name.parentNode.insertBefore(row,name);row.appendChild(name);row.appendChild(follow)}const id=card.querySelector('video')?.dataset.reel;if(id&&!card.querySelector('.bz-download-video')){const b=document.createElement('button');b.className='bz-download-video';b.type='button';b.textContent='↓';b.title='Videoni telefonga saqlash';b.setAttribute('aria-label','Videoni telefonga saqlash');b.onclick=()=>window.bzDownloadVideo(id);const side=card.querySelector('.bz-reel-side');if(side)side.appendChild(b)}caption.dataset.bzPatched='1'})},120));
 observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
@@ -7427,7 +7440,7 @@ function decorate(){
   b.innerHTML=window.bzIcon(name,'bz-icon-sm')+' '+t.replace(/^[⚙✎]\s*/,'');b.dataset.bzIconReady='1';
  });
 }
-const obs=new MutationObserver(decorate);
+const obs=new MutationObserver(()=>window.__bruzScheduleDomTask('reels-icon-decorate',decorate,120));
 obs.observe(document.documentElement,{childList:true,subtree:true});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',decorate,{once:true});else decorate();
 window.addEventListener('load',decorate,{once:true});
@@ -7632,7 +7645,7 @@ function installMore(){
   b.onclick=()=>window.bzOpenReelMenu(id,b);side.appendChild(b);
  });
 }
-const observer=new MutationObserver(installMore);observer.observe(document.documentElement,{childList:true,subtree:true});installMore();
+const observer=new MutationObserver(()=>window.__bruzScheduleDomTask('reels-menu-install',installMore,120));observer.observe(document.documentElement,{childList:true,subtree:true});installMore();
 document.addEventListener('click',e=>{if(!e.target.closest('.bz-reel-more-menu')&&!e.target.closest('.bz-reel-more'))closeMenus()});
 function bindVideoGestures(){
  document.querySelectorAll('.bz-reel video').forEach(v=>{
@@ -7647,7 +7660,7 @@ function bindVideoGestures(){
   v.addEventListener('contextmenu',e=>e.preventDefault());
  });
 }
-const gestureObserver=new MutationObserver(bindVideoGestures);gestureObserver.observe(document.documentElement,{childList:true,subtree:true});bindVideoGestures();
+const gestureObserver=new MutationObserver(()=>window.__bruzScheduleDomTask('reels-video-gestures',bindVideoGestures,120));gestureObserver.observe(document.documentElement,{childList:true,subtree:true});bindVideoGestures();
 const stickerSet=['❤️','😂','🔥','👏','😍','🎉'];
 function burst(sticker){
  const host=$('bzStoryMedia');if(!host)return;
@@ -7835,7 +7848,7 @@ function addHeaderAccount(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addHeaderAccount,{once:true});else addHeaderAccount();
 window.addEventListener('load',addHeaderAccount);
-const headerObserver=new MutationObserver(addHeaderAccount);headerObserver.observe(document.documentElement,{childList:true,subtree:true});
+const headerObserver=new MutationObserver(()=>window.__bruzScheduleDomTask('header-account',addHeaderAccount,120));headerObserver.observe(document.documentElement,{childList:true,subtree:true});
 window.bzOpenOwnSections=function(){if(typeof window.settingsOpen==='function')window.settingsOpen('chat');setTimeout(()=>document.querySelector('.bz-chat-own-manager')?.scrollIntoView({behavior:'smooth',block:'center'}),100)};
 window.__bzActivePostId='';
 window.bzOpenComments=async function(id){
@@ -8369,7 +8382,7 @@ function openSocialSettings(){
  document.body.appendChild(modal);modal.querySelector('#bzSocialSettingsClose').onclick=()=>modal.remove();
  modal.querySelectorAll('[data-setting]').forEach(i=>i.onchange=()=>localStorage.setItem(({autoplay:'bz_reels_autoplay',comments:'bz_story_comments',followers:'bz_story_followers'})[i.dataset.setting],i.checked?'1':'0'));
 }
-const observer=new MutationObserver(addSocialSettings);observer.observe(document.documentElement,{childList:true,subtree:true});addSocialSettings();
+const observer=new MutationObserver(()=>window.__bruzScheduleDomTask('social-settings',addSocialSettings,120));observer.observe(document.documentElement,{childList:true,subtree:true});addSocialSettings();
 // Music picker label.
 $('bzAudioFile')?.addEventListener('change',e=>{$('bzAudioName').textContent=e.target.files?.[0]?.name||'Telefoningizdan qo‘shiq tanlang'});
 // 15-17: Reels details and music button, with a feed of reels using the same audio.
@@ -8446,7 +8459,7 @@ document.addEventListener('click',e=>{const v=e.target.closest('.bz-reel video')
 // 37. Playback progress for Reels and video Stories.
 function progress(v,host,cls){if(!v||!host||host.querySelector('.'+cls))return;const b=document.createElement('div');b.className=cls;b.innerHTML='<i></i>';host.appendChild(b);const i=b.firstElementChild,up=()=>{if(v.duration>0)i.style.width=Math.max(0,Math.min(100,v.currentTime/v.duration*100))+'%'};v.addEventListener('timeupdate',up);v.addEventListener('durationchange',up);v.addEventListener('ended',()=>i.style.width='100%')}
 function decorate(){document.querySelectorAll('.bz-reel').forEach(c=>progress(c.querySelector('video'),c,'bz-reel-progress-v3'));const h=$('bzStoryMedia'),v=h?.querySelector('video');if(h&&v)progress(v,h,'bz-story-progress');fixAuthors()}
-new MutationObserver(decorate).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',decorate);window.addEventListener('load',decorate);
+new MutationObserver(()=>window.__bruzScheduleDomTask('reels-progress-decorate',decorate,120)).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',decorate);window.addEventListener('load',decorate);
 // 39. Foreground browser alerts. True background push requires Firebase Cloud Messaging setup.
 if('Notification'in window&&Notification.permission==='default'){const b=document.createElement('button');b.id='bzEnableNotifications';b.type='button';b.textContent='Bildirishnomalarni yoqish';b.style.cssText='position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:12000;border:0;border-radius:13px;padding:10px 13px;background:#1685ef;color:#fff;font-weight:700';document.addEventListener('DOMContentLoaded',()=>{if(!localStorage.getItem('bruz_notification_prompted'))document.body.appendChild(b)});b.onclick=async()=>{localStorage.setItem('bruz_notification_prompted','1');const p=await Notification.requestPermission();b.remove();if(typeof toast==='function')toast(p==='granted'?'Bildirishnomalar yoqildi':'Ruxsat berilmadi')}}
 let lastKey='';const oldMessages=window.renderMessages;if(typeof oldMessages==='function')window.renderMessages=function(msgs){const r=oldMessages.apply(this,arguments);try{if(Notification.permission==='granted'&&Array.isArray(msgs)&&msgs.length){const m=msgs[msgs.length-1],k=[m.id||'',m.ts||m.createdAt||'',m.text||m.message||''].join('|');if(k!==lastKey&&m.from!==window.currentChat?.myPhone){lastKey=k;new Notification('BRUZ · Yangi xabar',{body:String(m.text||m.message||'Yangi xabar').slice(0,120),icon:'./bruz-logo.svg',tag:'bruz-message'})}}}catch(e){console.warn('BRUZ notification',e)}return r};
