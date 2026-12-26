@@ -4156,10 +4156,17 @@ window.alert = function (msg) {
     data:'<path d="M21 12A9 9 0 1 1 12 3v9z"/>',
     globe:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/>',
     info:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+    reels:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M7 3l5 6M14 3l5 6M3 9h18"/><path d="M10 13l5 3-5 3z"/>',
+    shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="M9 12l2 2 4-4"/>',
+    mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+    camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+    screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    pin:'<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>',
+    file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>' ,
     back:'<polyline points="15 18 9 12 15 6"/>',
     check:'<polyline points="20 6 9 17 4 12"/>'
   };
-  var COLORS = { user:'#2196f3', chat:'#f59e0b', lock:'#22c55e', bell:'#ef4444', data:'#3b82f6', globe:'#a855f7', info:'#64748b' };
+  var COLORS = { user:'#2196f3', chat:'#f59e0b', lock:'#22c55e', bell:'#ef4444', data:'#3b82f6', globe:'#a855f7', info:'#64748b', reels:'#d946ef', shield:'#0f9d82', mic:'#2563eb', camera:'#8b5cf6', screen:'#0891b2', pin:'#16a34a', file:'#64748b' };
   function svg(name, color){
     return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + '</svg>';
   }
@@ -4210,6 +4217,8 @@ window.alert = function (msg) {
       row({icon:'bell', title:'Bildirishnomalar', sub:'Tovushlar va titrash', click:"settingsOpen('notify')", chev:true}) +
       row({icon:'data', title:'Ma’lumotlar va xotira', sub:'Chat tarixi va ma’lumotlar', click:"settingsOpen('data')", chev:true}) +
       row({icon:'globe', title:'Til', value: langName(localStorage.getItem('bruz_lang')||'uz'), click:"settingsOpen('lang')"}) +
+      row({icon:'reels', title:'Reels va Story', sub:'Video, Story ko‘rinishi va maxfiylik', click:"settingsOpen('social')", chev:true}) +
+      row({icon:'shield', title:'Ruxsatnomalar', sub:'Mikrofon, kamera, ekran va joylashuv', click:"settingsOpen('permissions')", chev:true}) +
       row({icon:'info', title:'Ilova haqida', sub:'Versiya, yangilash, chiqish', click:"settingsOpen('about')", chev:true})
     );
     render(h);
@@ -4337,6 +4346,54 @@ window.alert = function (msg) {
     if (window.bruzTranslate) bruzTranslate();
   };
 
+  SECTIONS.social = function(){
+    function pref(k,label,sub,def){return row({title:label,sub:sub,toggle:"bruzSocialPref('"+k+"',this.checked)",on:(localStorage.getItem('bruz_social_'+k)??(def?'1':'0'))==='1'});}
+    return head('Reels va Story sozlamalari') +
+      group(pref('autoplay','Videolar avtomatik ijro etilsin','Reels lentasida video avtomatik boshlanadi',true)+pref('reelDownloads','Videoni yuklab olishga ruxsat','Boshqalar videoni saqlashi mumkin',true)+pref('hideLikes','Layk sonini yashirish','Reels ostida layklar sonini yashiradi',false)+pref('hideShares','Ulashish sonini yashirish','Ulashishlar sonini yashiradi',false)+pref('reelComments','Reels izohlariga ruxsat','Boshqalar izoh qoldira oladi',true))+
+      '<div class="st-head2">STORY</div>'+group(pref('storyReplies','Story javoblariga ruxsat','Boshqalar Storyga xabar yuborishi mumkin',true)+pref('storyLikes','Story layklari','Storyga layk qo‘yish imkoniyati',true)+pref('storyViewers','Ko‘rganlar ro‘yxati','Story ko‘rganlar ro‘yxatini ko‘rsatish',true)));
+  };
+  window.bruzSocialPref=function(k,v){localStorage.setItem('bruz_social_'+k,v?'1':'0');};
+  function permissionState(name){
+    try{return navigator.permissions&&navigator.permissions.query? 'Tekshirilmoqda': 'Qurilma orqali boshqariladi';}catch(e){return 'Noma’lum';}
+  }
+  SECTIONS.permissions = function(){
+    function status(label){return '<span class="st-val" data-perm-status="'+label+'">Tekshirilmoqda</span>';}
+    return head('Ruxsatnomalar')+
+      '<div class="st-note" style="text-align:left">BRUZ faqat kerakli funksiyani ishlatganingizda ruxsat so‘raydi. Ruxsatni telefon sozlamalaridan istalgan payt bekor qilishingiz mumkin.</div>'+
+      group(row({icon:'mic',title:'Mikrofon',sub:'Ovozli xabar va qo‘ng‘iroqlar',click:"bruzRequestPermission('microphone')",chev:true})+
+      row({icon:'camera',title:'Kamera',sub:'Video qo‘ng‘iroq va suratga olish',click:"bruzRequestPermission('camera')",chev:true})+
+      row({icon:'screen',title:'Ekranni ulashish',sub:'Qo‘ng‘iroqda ekraningizni ko‘rsatish',click:"bruzRequestPermission('screen')",chev:true})+
+      row({icon:'pin',title:'Joylashuv',sub:'Joylashuvni yuborish funksiyasi uchun',click:"bruzRequestPermission('location')",chev:true})+
+      row({icon:'bell',title:'Bildirishnomalar',sub:'Yangi xabarlar haqida ogohlantirish',click:"bruzRequestPermission('notifications')",chev:true})+
+      row({icon:'file',title:'Rasm va fayllar',sub:'Tanlaganingizdagina telefon fayllari ochiladi',value:'Tanlash orqali'}))+
+      '<div class="st-note" id="bruzPermissionResult" aria-live="polite">Holatni ko‘rish uchun ruxsat turini bosing.</div>';
+  };
+  window.bruzRequestPermission=async function(kind){
+    var msg='',stream=null;
+    try{
+      if(kind==='microphone'||kind==='camera'){
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Bu ilova muhitida ruxsat so‘rash qo‘llanmaydi. Telefon sozlamalaridan BRUZ ruxsatini tekshiring.');
+        stream=await navigator.mediaDevices.getUserMedia(kind==='microphone'?{audio:true}:{video:true});
+        stream.getTracks().forEach(function(t){t.stop()});
+        msg=(kind==='microphone'?'Mikrofon':'Kamera')+' ruxsati berildi.';
+      }else if(kind==='screen'){
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)throw new Error('Ekran ulashish bu ilova versiyasida qo‘llanmaydi. Qo‘llab-quvvatlanadigan brauzerda oching.');
+        stream=await navigator.mediaDevices.getDisplayMedia({video:true});
+        stream.getTracks().forEach(function(t){t.stop()});
+        msg='Ekran ulashish ruxsati sinovdan o‘tdi. Ekran yozuvi davom ettirilmadi.';
+      }else if(kind==='location'){
+        if(!navigator.geolocation)throw new Error('Joylashuv xizmati mavjud emas.');
+        await new Promise(function(resolve,reject){navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:10000,maximumAge:60000})});
+        msg='Joylashuv ruxsati berildi.';
+      }else if(kind==='notifications'){
+        if(!('Notification' in window))throw new Error('Bildirishnomalar bu ilova muhitida qo‘llanmaydi.');
+        var p=Notification.permission;
+        if(p==='default')p=await Notification.requestPermission();
+        msg=p==='granted'?'Bildirishnomalarga ruxsat berildi.':p==='denied'?'Ruxsat rad etilgan. Telefon sozlamalaridan yoqing.':'Ruxsat berilmadi.';
+      }
+    }catch(e){msg=e&&e.message?e.message:'Ruxsat olinmadi.';if(e&&e.name==='NotAllowedError')msg='Ruxsat rad etildi. Telefon sozlamalaridan BRUZ uchun ruxsatni yoqing.';}
+    var out=document.getElementById('bruzPermissionResult');if(out)out.textContent=msg;
+  };
   SECTIONS.about = function(){
     return head('Ilova haqida') +
       group(
@@ -8204,7 +8261,8 @@ if(typeof baseSettings==='function'&&!baseSettings.__bzSocialSettings){
 }
 const oldSettingsOpen=window.settingsOpen;
 window.settingsOpen=function(key){
- if(key!=='social')return oldSettingsOpen?.apply(this,arguments);
+ if(key==='social')return oldSettingsOpen?.call(this,'social');
+ return oldSettingsOpen?.apply(this,arguments);
  const c=$('content');if(!c)return;
  const toggle=(id,label,desc,def)=>'<label class="st-row"><span class="st-txt"><span class="st-t">'+label+'</span><span class="st-s">'+desc+'</span></span><input type="checkbox" data-social-pref="'+id+'" '+((localStorage.getItem('bruz_social_'+id)??(def?'1':'0'))==='1'?'checked':'')+'></label>';
  c.innerHTML='<div class="settings bz-social-settings"><div class="st-head"><button class="st-back" onclick="settingsHome()">‹</button><div class="st-title">Reels va Story sozlamalari</div></div><div class="section">REELS</div>'+toggle('autoplay','Videolar avtomatik ijro etilsin','Reels lentasidagi videolar avtomatik boshlanadi',true)+toggle('reelDownloads','Videoni yuklab olishga ruxsat','Boshqalar Reels videolarini saqlashi mumkin',true)+toggle('hideLikes','Layk sonini yashirish','Reels ostida layklar soni ko‘rinmaydi',false)+toggle('hideShares','Ulashish sonini yashirish','Reels ostida ulashish soni ko‘rinmaydi',false)+toggle('reelComments','Izohlarga ruxsat','Boshqalar Reels ostida izoh qoldirishi mumkin',true)+'<div class="section">STORY</div>'+toggle('storyReplies','Story javoblariga ruxsat','Boshqalar Storyga xabar yuborishi mumkin',true)+toggle('storyLikes','Story layklari','Storyga layk qo‘yish imkoniyati',true)+toggle('storyViewers','Ko‘rganlar ro‘yxati','Storyni ko‘rgan akkauntlar ro‘yxati ko‘rinadi',true)+'</div>';
